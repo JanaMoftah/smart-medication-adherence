@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Bell, User, Shield, ArrowRight } from "lucide-react";
+import { Bell, User, Shield, ArrowRight, SunMoon } from "lucide-react";
+import { LightingControl } from "@/components/ui/lighting-control";
 
 export default function SettingsHubPage() {
   return (
@@ -64,13 +65,35 @@ export default function SettingsHubPage() {
                 <p className="text-xs text-slate-500 leading-relaxed">
                   Zero-PII machine learning pipeline and self-sovereign data exports.
                 </p>
-                <span className="text-xs font-semibold text-slate-400 block pt-2">
-                  Strict Zero-Trust Architecture
-                </span>
+                <Link href="/settings/privacy" className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1 pt-2 hover:underline">
+                  Privacy Center &rarr;
+                </Link>
               </CardContent>
             </Card>
           </div>
         </div>
+
+        {/* Website Lighting & Illumination Control */}
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <SunMoon className="w-5 h-5" />
+                </div>
+                <div>
+                  <CardTitle className="text-base font-bold text-slate-900">
+                    Website Lighting &amp; Display Ambiance
+                  </CardTitle>
+                  <p className="text-xs text-slate-500">
+                    Control screen illumination to optimize readability during daytime and reduce glare for evening doses.
+                  </p>
+                </div>
+              </div>
+              <LightingControl variant="full" />
+            </div>
+          </CardHeader>
+        </Card>
       </div>
     </DashboardLayout>
   );

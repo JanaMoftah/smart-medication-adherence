@@ -17,6 +17,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { LightingControl } from "@/components/ui/lighting-control";
 
 export default function LandingPage() {
   const { user, profile, signInAsDemo } = useAuth();
@@ -45,6 +46,8 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <LightingControl variant="compact" />
+
             {user || profile ? (
               <Link href="/dashboard">
                 <Button variant="primary" size="sm" className="gap-2">

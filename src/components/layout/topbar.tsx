@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/firebase/auth-context";
 import { Button } from "@/components/ui/button";
 import { Bell, LogOut, Globe, UserCheck, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { LightingControl } from "@/components/ui/lighting-control";
 
 interface TopbarProps {
   onToggleMobileMenu?: () => void;
@@ -75,6 +76,9 @@ export function Topbar({ onToggleMobileMenu, isMobileMenuOpen }: TopbarProps) {
             </button>
           </div>
         )}
+
+        {/* Lighting Controller Button */}
+        <LightingControl variant="compact" />
 
         {/* Profile Pill */}
         <div className="flex items-center gap-2 text-sm text-slate-800 font-medium px-2 py-1 rounded-md bg-slate-50 border border-slate-200">
