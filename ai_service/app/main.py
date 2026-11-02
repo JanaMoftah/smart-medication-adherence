@@ -52,28 +52,31 @@ class LabExtractionRequest(BaseModel):
 
 @app.post("/extract/lab-report", response_model=ExtractionResult, tags=["Extraction"])
 async def extract_lab_report(
-    payload: Optional[LabExtractionRequest] = None,
-    file: Optional[UploadFile] = File(None),
+    payload: LabExtractionRequest,
+    x_internal_secret: Optional[str] = Header(None)
+):
+    verify_internal_secret(x_internal_secret)
+
+    if not payload.rawText:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="payload.rawText must be provided"
+        )
+
+    result = parse_lab_text(payload.rawText, report_id=payload.reportId)
+    return result
+
+@app.post("/extract/lab-report/upload", response_model=ExtractionResult, tags=["Extraction"])
+async def extract_lab_report_upload(
+    file: UploadFile = File(...),
     reportId: Optional[str] = Form(None),
     x_internal_secret: Optional[str] = Header(None)
 ):
     verify_internal_secret(x_internal_secret)
 
-    doc_text = ""
-    rep_id = "rep_unknown"
-
-    if payload and payload.rawText:
-        doc_text = payload.rawText
-        rep_id = payload.reportId
-    elif file:
-        content = await file.read()
-        doc_text = content.decode("utf-8", errors="ignore")
-        rep_id = reportId or file.filename or "rep_upload"
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Either payload.rawText or multipart file must be provided"
-        )
+    content = await file.read()
+    doc_text = content.decode("utf-8", errors="ignore")
+    rep_id = reportId or file.filename or "rep_upload"
 
     result = parse_lab_text(doc_text, report_id=rep_id)
     return result
