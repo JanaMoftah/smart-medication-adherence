@@ -27,6 +27,7 @@ import { getMedications, getSchedules } from "@/features/medications/actions";
 import { getDoseLogs, logDose } from "@/features/dose-logs/actions";
 import { getLabReports } from "@/features/laboratory/actions";
 import { generateDailySlots, calculateAdherenceMetrics, getLocalDateString } from "@/lib/dates/timezone";
+import { ActiveReminderAlert } from "@/components/reminders/active-reminder-alert";
 import Link from "next/link";
 
 export default function DashboardPage() {
@@ -145,6 +146,9 @@ export default function DashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* Real-time Dose Reminder Alert Banner */}
+        <ActiveReminderAlert slots={todaySlots} onTakeDose={handleTakeDose} />
 
         {/* Pending Lab Extraction Banner Alert if any */}
         {pendingLabReviews.length > 0 && (
