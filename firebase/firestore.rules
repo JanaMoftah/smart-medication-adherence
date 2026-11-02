@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isCaregiverWithScope(patientUserId, requiredScope) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/caregiverRelationships/$(patientUserId + '_' + request.auth.uid)) &&
+        get(/databases/$(database)/documents/caregiverRelationships/$(patientUserId + '_' + request.auth.uid)).data.status == 'ACTIVE' &&
+        requiredScope in get(/databases/$(database)/documents/caregiverRelationships/$(patientUserId + '_' + request.auth.uid)).data.permissions;
+    }
+
+    // User Profile
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAuthenticated();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'createdAt']);
+      allow delete: if isOwner(userId);
+
+      // Medications Subcollection
+      match /medications/{medicationId} {
+        allow read: if isOwner(userId) || isCaregiverWithScope(userId, 'VIEW_SCHEDULE');
+        allow write: if isOwner(userId);
+      }
+
+      // Schedules Subcollection
+      match /schedules/{scheduleId} {
+        allow read: if isOwner(userId) || isCaregiverWithScope(userId, 'VIEW_SCHEDULE');
+        allow write: if isOwner(userId);
+      }
+
+      // Dose Adherence Logs Subcollection
+      match /doseLogs/{doseLogId} {
+        allow read: if isOwner(userId) || isCaregiverWithScope(userId, 'VIEW_DOSE_LOGS');
+        allow create, update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Lab Reports Subcollection (Raw files & extraction state)
+      match /labReports/{reportId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Verified Lab Results Subcollection (Clinical Biomarkers)
+      match /labResults/{resultId} {
+        allow read: if isOwner(userId) || isCaregiverWithScope(userId, 'VIEW_LAB_RESULTS');
+        allow write: if isOwner(userId);
+      }
+
+      // Notification Preferences
+      match /notificationPreferences/{prefId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Caregiver Invitations (Shared Root Collection)
+    match /caregiverInvitations/{invitationId} {
+      allow read, write: if isAuthenticated() && (
+        resource == null || resource.data.patientUserId == request.auth.uid || request.resource.data.patientUserId == request.auth.uid
+      );
+      allow read: if isAuthenticated();
+    }
+
+    // Caregiver Active Relationships (Shared Root Collection)
+    match /caregiverRelationships/{relationshipId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientUserId == request.auth.uid ||
+        resource.data.caregiverUserId == request.auth.uid
+      );
+      allow create, update: if isAuthenticated() && (
+        request.resource.data.patientUserId == request.auth.uid ||
+        request.resource.data.caregiverUserId == request.auth.uid
+      );
+      allow delete: if isAuthenticated() && resource.data.patientUserId == request.auth.uid;
+    }
+  }
+}
