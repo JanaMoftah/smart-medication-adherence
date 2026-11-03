@@ -4,19 +4,23 @@ import React from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Bell, User, Shield, ArrowRight, SunMoon } from "lucide-react";
+import { Bell, User, Shield, ArrowRight, SunMoon, Languages } from "lucide-react";
 import { LightingControl } from "@/components/ui/lighting-control";
+import { LanguageToggle } from "@/components/ui/language-toggle";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function SettingsHubPage() {
+  const { t, isRTL } = useLanguage();
+
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Account Preferences &amp; Settings
+            {t("settings.title")}
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Manage your reminders, profile timezone, and data privacy options
+            {t("settings.subtitle")}
           </p>
         </div>
 
@@ -27,12 +31,12 @@ export default function SettingsHubPage() {
                 <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Bell className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900">Notifications &amp; Reminders</h3>
+                <h3 className="font-bold text-base text-slate-900">{t("settings.notificationsCardTitle")}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Configure dose reminder lead times, in-app auditory alerts, and quiet hours.
+                  {t("settings.notificationsCardDesc")}
                 </p>
                 <span className="text-xs font-semibold text-teal-700 inline-flex items-center gap-1 pt-2">
-                  Configure Alerts &rarr;
+                  {isRTL ? "إعداد التنبيهات ←" : "Configure Alerts →"}
                 </span>
               </CardContent>
             </Card>
@@ -44,12 +48,12 @@ export default function SettingsHubPage() {
                 <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
                   <User className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900">Caregiver Sharing</h3>
+                <h3 className="font-bold text-base text-slate-900">{t("settings.caregiversCardTitle")}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Manage active caregiver relationships and invite new proxies.
+                  {t("settings.caregiversCardDesc")}
                 </p>
                 <span className="text-xs font-semibold text-blue-700 inline-flex items-center gap-1 pt-2">
-                  Manage Access &rarr;
+                  {isRTL ? "إدارة الصلاحيات ←" : "Manage Access →"}
                 </span>
               </CardContent>
             </Card>
@@ -61,32 +65,56 @@ export default function SettingsHubPage() {
                 <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                   <Shield className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900">Data &amp; Privacy</h3>
+                <h3 className="font-bold text-base text-slate-900">{t("settings.privacyCardTitle")}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Zero-PII machine learning pipeline and self-sovereign data exports.
+                  {t("settings.privacyCardDesc")}
                 </p>
                 <Link href="/settings/privacy" className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1 pt-2 hover:underline">
-                  Privacy Center &rarr;
+                  {isRTL ? "مركز الخصوصية ←" : "Privacy Center →"}
                 </Link>
               </CardContent>
             </Card>
           </div>
         </div>
 
+        {/* Language Selection Card */}
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                  <Languages className="w-5 h-5" />
+                </div>
+                <div>
+                  <CardTitle className="text-base font-bold text-slate-900">
+                    {isRTL ? "لغة المنصة (Language)" : "Platform Interface Language"}
+                  </CardTitle>
+                  <p className="text-xs text-slate-500">
+                    {isRTL
+                      ? "التبديل بين اللغتين العربية والإنجليزية مع دعم كامل لاتجاه النص (RTL/LTR)"
+                      : "Switch between English and Arabic with full Right-to-Left (RTL) support."}
+                  </p>
+                </div>
+              </div>
+              <LanguageToggle variant="pill" />
+            </div>
+          </CardHeader>
+        </Card>
+
         {/* Website Lighting & Illumination Control */}
         <Card className="border-slate-200 shadow-sm">
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                   <SunMoon className="w-5 h-5" />
                 </div>
                 <div>
                   <CardTitle className="text-base font-bold text-slate-900">
-                    Website Lighting &amp; Display Ambiance
+                    {t("settings.lightingCardTitle")}
                   </CardTitle>
                   <p className="text-xs text-slate-500">
-                    Control screen illumination to optimize readability during daytime and reduce glare for evening doses.
+                    {t("settings.lightingCardDesc")}
                   </p>
                 </div>
               </div>

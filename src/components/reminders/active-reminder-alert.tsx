@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { ScheduledDoseSlot } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Bell, CheckCircle2, X } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 interface ActiveReminderAlertProps {
   slots: ScheduledDoseSlot[];
@@ -11,6 +12,7 @@ interface ActiveReminderAlertProps {
 }
 
 export function ActiveReminderAlert({ slots, onTakeDose }: ActiveReminderAlertProps) {
+  const { t, isRTL } = useLanguage();
   const [dismissedSlotIds, setDismissedSlotIds] = useState<string[]>([]);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("");
 
@@ -50,10 +52,12 @@ export function ActiveReminderAlert({ slots, onTakeDose }: ActiveReminderAlertPr
         </div>
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-teal-300 block">
-            Medication Reminder Due
+            {t("reminders.activeAlertTitle")}
           </span>
           <p className="text-base font-bold text-white mt-0.5">
-            Time for {currentSlot.medicationName} ({currentSlot.strength}) &bull; Scheduled for {currentSlot.scheduledTime}
+            {isRTL
+              ? `حان موعد ${currentSlot.medicationName} (${currentSlot.strength}) • مجدول في ${currentSlot.scheduledTime}`
+              : `Time for ${currentSlot.medicationName} (${currentSlot.strength}) • Scheduled for ${currentSlot.scheduledTime}`}
           </p>
           {currentSlot.instructions && (
             <p className="text-xs text-teal-100 italic mt-0.5">{currentSlot.instructions}</p>
@@ -68,12 +72,12 @@ export function ActiveReminderAlert({ slots, onTakeDose }: ActiveReminderAlertPr
           onClick={() => onTakeDose(currentSlot)}
           className="bg-white text-teal-950 hover:bg-teal-50 font-bold text-xs gap-1.5 shadow-sm"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Take Now
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" /> {t("reminders.markTakenQuick")}
         </Button>
         <button
           onClick={() => setDismissedSlotIds([...dismissedSlotIds, currentSlot.slotId])}
           className="p-2 text-teal-300 hover:text-white rounded-lg hover:bg-teal-800 transition-colors"
-          aria-label="Dismiss reminder"
+          aria-label={t("common.close")}
         >
           <X className="w-5 h-5" />
         </button>

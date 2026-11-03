@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import { User, ArrowLeft, Globe, Phone } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 const COMMON_TIMEZONES = [
   "America/New_York",
@@ -28,6 +29,7 @@ const COMMON_TIMEZONES = [
 
 export default function ProfileSettingsPage() {
   const { profile } = useAuth();
+  const { t, isRTL } = useLanguage();
 
   const [displayName, setDisplayName] = useState(profile?.displayName || "Eleanor Vance");
   const [timeZone, setTimeZone] = useState(profile?.timeZone || "America/New_York");
@@ -48,30 +50,30 @@ export default function ProfileSettingsPage() {
           href="/settings"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Settings
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("common.back")}
         </Link>
 
         <Card>
           <CardHeader className="border-b border-slate-100 pb-4">
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5 text-teal-600" />
-              Patient Profile &amp; Localized Settings
+              {t("settings.profileTitle")}
             </CardTitle>
             <p className="text-sm text-slate-500">
-              Manage your personal identification details, clinical timezone, and emergency contacts
+              {isRTL ? "إدارة معلومات الهوية الشخصية، المنطقة الزمنية السريرية، وجهات الاتصال للطوارئ" : "Manage your personal identification details, clinical timezone, and emergency contacts"}
             </p>
           </CardHeader>
 
           <CardContent className="pt-6">
             {saved && (
               <Alert variant="success" className="mb-6">
-                Your patient profile and timezone preferences have been updated.
+                {t("settings.profileSaved")}
               </Alert>
             )}
 
             <form onSubmit={handleSave} className="space-y-5">
               <Input
-                label="Full Display Name"
+                label={t("settings.displayNameLabel")}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 required
@@ -79,7 +81,7 @@ export default function ProfileSettingsPage() {
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-slate-800">
-                  Registered Email Address (Read-Only)
+                  {isRTL ? "البريد الإلكتروني المسجل (للقراءة فقط)" : "Registered Email Address (Read-Only)"}
                 </label>
                 <input
                   type="email"
@@ -93,7 +95,7 @@ export default function ProfileSettingsPage() {
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-slate-800 flex items-center gap-1.5">
                   <Globe className="w-4 h-4 text-teal-600" />
-                  Primary Schedule Timezone (IANA)
+                  {t("settings.timeZoneLabel")}
                 </label>
                 <select
                   value={timeZone}
@@ -107,23 +109,23 @@ export default function ProfileSettingsPage() {
                   ))}
                 </select>
                 <p className="text-xs text-slate-500">
-                  All daily dose reminders and schedule slots are evaluated against this wall-clock timezone.
+                  {isRTL ? "تُحسب جميع تذكيرات الجرعات وخانات الجداول استناداً إلى هذه المنطقة الزمنية." : "All daily dose reminders and schedule slots are evaluated against this wall-clock timezone."}
                 </p>
               </div>
 
               {/* Emergency Contact */}
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
                 <span className="font-semibold text-sm text-slate-900 block flex items-center gap-1.5">
-                  <Phone className="w-4 h-4 text-teal-600" /> Emergency Contact
+                  <Phone className="w-4 h-4 text-teal-600" /> {isRTL ? "جهة الاتصال في حالات الطوارئ" : "Emergency Contact"}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
-                    label="Contact Name & Relationship"
+                    label={isRTL ? "اسم جهة الاتصال والصلة" : "Contact Name & Relationship"}
                     value={emergencyContact}
                     onChange={(e) => setEmergencyContact(e.target.value)}
                   />
                   <Input
-                    label="Contact Phone Number"
+                    label={isRTL ? "رقم هاتف الطوارئ" : "Contact Phone Number"}
                     value={emergencyPhone}
                     onChange={(e) => setEmergencyPhone(e.target.value)}
                   />
@@ -132,7 +134,7 @@ export default function ProfileSettingsPage() {
 
               <div className="pt-2 flex justify-end">
                 <Button type="submit" variant="primary">
-                  Save Profile Changes
+                  {t("common.save")}
                 </Button>
               </div>
             </form>

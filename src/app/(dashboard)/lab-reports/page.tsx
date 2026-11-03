@@ -10,9 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { FileText, Upload, Calendar, ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { LabReport } from "@/types";
 import { getLabReports } from "@/features/laboratory/actions";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function LabReportsPage() {
   const { profile } = useAuth();
+  const { t, isRTL } = useLanguage();
   const [reports, setReports] = useState<LabReport[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,22 +40,22 @@ export default function LabReportsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Diagnostic Laboratory Reports
+              {t("labReports.title")}
             </h1>
             <p className="text-sm text-slate-500 mt-0.5">
-              Upload PDF or image lab sheets for AI-assisted extraction and human verification
+              {t("labReports.subtitle")}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <Link href="/lab-results/trends">
               <Button variant="outline" size="sm">
-                View Biomarker Trends &rarr;
+                {isRTL ? "عرض الرسوم البيانية للمؤشرات ←" : "View Biomarker Trends →"}
               </Button>
             </Link>
             <Link href="/lab-reports/upload">
-              <Button variant="primary" size="sm" className="gap-2">
-                <Upload className="w-4 h-4" /> Upload New Lab Report
+              <Button variant="primary" size="sm" className="gap-2 font-semibold">
+                <Upload className="w-4 h-4" /> {t("labReports.uploadButton")}
               </Button>
             </Link>
           </div>
@@ -62,19 +64,23 @@ export default function LabReportsPage() {
         <Card className="border-slate-200">
           <CardContent className="p-0">
             {loading ? (
-              <div className="py-12 text-center text-slate-400">Loading lab documents...</div>
+              <div className="py-12 text-center text-slate-400">{t("common.loading")}</div>
             ) : reports.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
                   <FileText className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-semibold text-slate-800">No Laboratory Reports Uploaded</h3>
+                <h3 className="text-base font-semibold text-slate-800">
+                  {isRTL ? "لم يتم رفع أي تقارير مخبرية بعد" : "No Laboratory Reports Uploaded"}
+                </h3>
                 <p className="text-sm text-slate-500 max-w-sm mx-auto">
-                  Upload a PDF laboratory panel from Quest Diagnostics, LabCorp, or your clinic to extract and visualize your biomarkers over time.
+                  {isRTL
+                    ? "ارفع مستند تحليل مخبري بصيغة PDF لاستخراج مؤشراتك الحيوية ومتابعتها بمرور الوقت."
+                    : "Upload a PDF laboratory panel from Quest Diagnostics, LabCorp, or your clinic to extract and visualize your biomarkers over time."}
                 </p>
                 <Link href="/lab-reports/upload">
                   <Button variant="primary" size="sm" className="mt-2">
-                    Upload First Lab Report
+                    {t("labReports.uploadButton")}
                   </Button>
                 </Link>
               </div>
@@ -107,7 +113,11 @@ export default function LabReportsPage() {
                                   : "default"
                               }
                             >
-                              {report.status}
+                              {isVerified
+                                ? (isRTL ? "تم الاعتماد" : "VERIFIED")
+                                : isExtracted
+                                ? (isRTL ? "بانتظار المراجعة" : "EXTRACTED")
+                                : report.status}
                             </Badge>
                           </div>
                           <p className="text-xs text-slate-500 mt-1 flex items-center gap-3">
@@ -121,7 +131,7 @@ export default function LabReportsPage() {
                                 <span>&bull;</span>
                                 <span className="flex items-center gap-1">
                                   <Calendar className="w-3 h-3 text-slate-400" />
-                                  Collected: {report.collectionDate}
+                                  {isRTL ? `أُخذت: ${report.collectionDate}` : `Collected: ${report.collectionDate}`}
                                 </span>
                               </>
                             )}
@@ -140,10 +150,11 @@ export default function LabReportsPage() {
                           >
                             {isExtracted ? (
                               <>
-                                Review &amp; Verify <ArrowRight className="w-3.5 h-3.5" />
+                                {isRTL ? "مراجعة وتأكيد" : "Review & Verify"}{" "}
+                                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                               </>
                             ) : (
-                              "View Details"
+                              isRTL ? "عرض التفاصيل" : "View Details"
                             )}
                           </Button>
                         </Link>

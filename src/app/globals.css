@@ -141,3 +141,23 @@
 .dark.theme-warm .border-slate-200 {
   border-color: #2c241d !important;
 }
+
+/* ========================================================
+   RTL (RIGHT-TO-LEFT) SUPPORT FOR ARABIC
+   ======================================================== */
+
+[dir="rtl"] {
+  font-family: 'Segoe UI', Tahoma, Arial, 'Noto Sans Arabic', sans-serif;
+}
+
+[dir="rtl"] input:not([type="time"]):not([type="number"]),
+[dir="rtl"] select,
+[dir="rtl"] textarea {
+  text-align: right;
+}
+
+[dir="rtl"] .font-mono {
+  direction: ltr;
+  display: inline-block;
+}
+

@@ -16,6 +16,7 @@ import {
   createCaregiverInvitation,
   revokeCaregiverAccess,
 } from "@/features/caregivers/actions";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 const SCOPES_CONFIG: { scope: CaregiverScope; label: string; desc: string }[] = [
   {
@@ -37,6 +38,7 @@ const SCOPES_CONFIG: { scope: CaregiverScope; label: string; desc: string }[] = 
 
 export default function CaregiversPage() {
   const { profile } = useAuth();
+  const { t, isRTL } = useLanguage();
   const [relationships, setRelationships] = useState<CaregiverRelationship[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -95,7 +97,7 @@ export default function CaregiversPage() {
       );
       setGeneratedInvite({ url: result.inviteUrl, expiresAt: result.expiresAt });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to generate invitation.";
+      const msg = err instanceof Error ? err.message : (isRTL ? "فشل إنشاء رابط الدعوة." : "Failed to generate invitation.");
       setError(msg);
     } finally {
       setActionLoading(false);
@@ -110,7 +112,7 @@ export default function CaregiversPage() {
   };
 
   const handleRevoke = async (relId: string) => {
-    if (!confirm("Are you sure you want to revoke caregiver access for this user?")) return;
+    if (!confirm(isRTL ? "هل أنت متأكد من إلغاء صلاحية الوصول لمقدم الرعاية هذا؟" : "Are you sure you want to revoke caregiver access for this user?")) return;
     await revokeCaregiverAccess(relId);
     if (profile?.uid) loadCaregivers(profile.uid);
   };
@@ -123,10 +125,10 @@ export default function CaregiversPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Caregiver Network &amp; Sharing
+              {t("caregivers.title")}
             </h1>
             <p className="text-sm text-slate-500 mt-0.5">
-              Grant family members or healthcare proxies scoped, revocable access to your health updates
+              {t("caregivers.subtitle")}
             </p>
           </div>
 
@@ -137,9 +139,9 @@ export default function CaregiversPage() {
               setGeneratedInvite(null);
               setIsInviteOpen(true);
             }}
-            className="gap-2 shadow-sm"
+            className="gap-2 shadow-sm font-semibold"
           >
-            <UserPlus className="w-5 h-5" /> Invite Caregiver
+            <UserPlus className="w-5 h-5" /> {t("caregivers.inviteButton")}
           </Button>
         </div>
 
@@ -147,9 +149,12 @@ export default function CaregiversPage() {
         <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-teal-700 flex-shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <span className="font-bold block mb-0.5">Least-Privilege Security Guarantee</span>
-            Caregivers granted access have strictly <strong>read-only</strong> permissions according to the checkboxes you authorize.
-            Caregivers can never modify your prescriptions, add doses, or delete records, and you can revoke their access instantly at any time.
+            <span className="font-bold block mb-0.5">
+              {isRTL ? "ضمان الأمان والحد الأدنى من الصلاحيات" : "Least-Privilege Security Guarantee"}
+            </span>
+            {isRTL
+              ? "مقدمو الرعاية الممنوحون صلاحية الوصول يمتلكون أذونات للقراءة فقط وفقاً للصناديق التي تحددها. لا يمكنهم تعديل الوصفات أو حذف السجلات، ويمكنك إلغاء صلاحيتهم فوراً في أي وقت."
+              : "Caregivers granted access have strictly read-only permissions according to the checkboxes you authorize. Caregivers can never modify your prescriptions, add doses, or delete records, and you can revoke their access instantly at any time."}
           </div>
         </div>
 
@@ -158,23 +163,23 @@ export default function CaregiversPage() {
           <CardHeader className="border-b border-slate-100 pb-3">
             <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Users className="w-4 h-4 text-teal-600" />
-              Active Authorized Caregivers
+              {t("caregivers.activeCaregivers")}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
-              <div className="py-12 text-center text-slate-400">Loading caregivers...</div>
+              <div className="py-12 text-center text-slate-400">{t("common.loading")}</div>
             ) : activeRels.length === 0 ? (
               <div className="p-10 text-center space-y-3">
                 <p className="text-sm text-slate-500">
-                  You haven&apos;t shared your adherence profile with any caregivers yet.
+                  {t("caregivers.noCaregivers")}
                 </p>
                 <Button
                   variant="primary"
                   size="sm"
                   onClick={() => setIsInviteOpen(true)}
                 >
-                  Invite First Caregiver
+                  {t("caregivers.inviteButton")}
                 </Button>
               </div>
             ) : (
@@ -189,21 +194,27 @@ export default function CaregiversPage() {
                         <span className="font-bold text-slate-900 text-base">
                           {rel.caregiverEmail}
                         </span>
-                        <Badge variant="success">Active</Badge>
+                        <Badge variant="success">{isRTL ? "نشط" : "Active"}</Badge>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                        <span className="text-xs text-slate-400 font-medium">Authorized Scopes:</span>
+                        <span className="text-xs text-slate-400 font-medium">{t("caregivers.permissionsLabel")}:</span>
                         {rel.permissions.map((p) => (
                           <span
                             key={p}
                             className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium"
                           >
-                            {p.replace("VIEW_", "")}
+                            {p === "VIEW_SCHEDULE"
+                              ? (isRTL ? "الجدول" : "SCHEDULE")
+                              : p === "VIEW_DOSE_LOGS"
+                              ? (isRTL ? "الجرعات" : "DOSE_LOGS")
+                              : (isRTL ? "التحاليل" : "LABS")}
                           </span>
                         ))}
                       </div>
                       <p className="text-[11px] text-slate-400 mt-1">
-                        Access granted: {new Date(rel.createdAt).toLocaleDateString()}
+                        {isRTL
+                          ? `مُنح الوصول في: ${new Date(rel.createdAt).toLocaleDateString()}`
+                          : `Access granted: ${new Date(rel.createdAt).toLocaleDateString()}`}
                       </p>
                     </div>
 
@@ -213,7 +224,7 @@ export default function CaregiversPage() {
                       onClick={() => handleRevoke(rel.id)}
                       className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-slate-200 gap-1.5 self-end sm:self-center"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Revoke Access
+                      <Trash2 className="w-3.5 h-3.5" /> {t("caregivers.revokeButton")}
                     </Button>
                   </div>
                 ))}
@@ -227,17 +238,17 @@ export default function CaregiversPage() {
       <Modal
         isOpen={isInviteOpen}
         onClose={() => setIsInviteOpen(false)}
-        title="Invite a Caregiver"
-        description="Generate a secure, time-limited cryptographic invitation link valid for 72 hours."
+        title={t("caregivers.inviteModalTitle")}
+        description={isRTL ? "إنشاء رابط دعوة مشفر وصالح لمدة 72 ساعة لمنح مرافقك صلاحية الوصول." : "Generate a secure, time-limited cryptographic invitation link valid for 72 hours."}
       >
         {generatedInvite ? (
           <div className="space-y-4">
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 block">
-                Invitation Link Created
+                {isRTL ? "تم إنشاء رابط الدعوة بنجاح" : "Invitation Link Created"}
               </span>
               <p className="text-xs text-slate-600">
-                Send this secure link to your caregiver. It will expire in 72 hours.
+                {isRTL ? "أرسل هذا الرابط الآمن لمرافقك. تنتهي صلاحية الرابط خلال 72 ساعة." : "Send this secure link to your caregiver. It will expire in 72 hours."}
               </p>
               <div className="flex items-center gap-2 pt-2">
                 <input
@@ -253,7 +264,7 @@ export default function CaregiversPage() {
                   className="gap-1 flex-shrink-0"
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? (isRTL ? "تم النسخ" : "Copied") : (isRTL ? "نسخ" : "Copy")}
                 </Button>
               </div>
             </div>
@@ -267,7 +278,7 @@ export default function CaregiversPage() {
                   if (profile?.uid) loadCaregivers(profile.uid);
                 }}
               >
-                Close
+                {t("common.close")}
               </Button>
             </div>
           </div>
@@ -276,7 +287,7 @@ export default function CaregiversPage() {
             {error && <Alert variant="danger">{error}</Alert>}
 
             <Input
-              label="Caregiver Email Address"
+              label={t("caregivers.emailLabel")}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -286,33 +297,42 @@ export default function CaregiversPage() {
 
             <div className="space-y-2.5 pt-2">
               <label className="block text-sm font-semibold text-slate-800">
-                Select Granular Permissions (Least-Privilege):
+                {isRTL ? "تحديد الصلاحيات المصرح بها:" : "Select Granular Permissions (Least-Privilege):"}
               </label>
-              {SCOPES_CONFIG.map(({ scope, label, desc }) => (
-                <label
-                  key={scope}
-                  className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedScopes.includes(scope)}
-                    onChange={() => handleToggleScope(scope)}
-                    className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
-                  />
-                  <div>
-                    <span className="block text-sm font-semibold text-slate-900">{label}</span>
-                    <span className="block text-xs text-slate-500 leading-normal">{desc}</span>
-                  </div>
-                </label>
-              ))}
+              {SCOPES_CONFIG.map(({ scope, label, desc }) => {
+                const scopeLabel =
+                  scope === "VIEW_SCHEDULE"
+                    ? t("caregivers.scopeSchedule")
+                    : scope === "VIEW_DOSE_LOGS"
+                    ? t("caregivers.scopeDoses")
+                    : t("caregivers.scopeLabs");
+
+                return (
+                  <label
+                    key={scope}
+                    className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedScopes.includes(scope)}
+                      onChange={() => handleToggleScope(scope)}
+                      className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
+                    />
+                    <div>
+                      <span className="block text-sm font-semibold text-slate-900">{scopeLabel}</span>
+                      <span className="block text-xs text-slate-500 leading-normal">{desc}</span>
+                    </div>
+                  </label>
+                );
+              })}
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
               <Button type="button" variant="outline" onClick={() => setIsInviteOpen(false)}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" variant="primary" isLoading={actionLoading}>
-                Generate Invitation Link
+                {t("caregivers.generateInviteBtn")}
               </Button>
             </div>
           </form>

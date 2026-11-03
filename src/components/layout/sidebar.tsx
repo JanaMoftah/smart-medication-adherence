@@ -17,33 +17,34 @@ import {
 } from "lucide-react";
 import { clsx } from "clsx";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 interface NavItem {
-  name: string;
+  key: string;
   href: string;
   icon: React.ElementType;
-  badge?: string;
 }
 
 const navItems: NavItem[] = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Medications", href: "/medications", icon: Pill },
-  { name: "Schedules", href: "/schedules", icon: CalendarDays },
-  { name: "Dose History", href: "/dose-history", icon: History },
-  { name: "Lab Reports", href: "/lab-reports", icon: FileText },
-  { name: "Lab Trends", href: "/lab-results/trends", icon: LineChart },
-  { name: "Caregivers", href: "/caregivers", icon: Users },
-  { name: "Settings", href: "/settings", icon: Settings },
+  { key: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { key: "nav.medications", href: "/medications", icon: Pill },
+  { key: "nav.schedules", href: "/schedules", icon: CalendarDays },
+  { key: "nav.doseHistory", href: "/dose-history", icon: History },
+  { key: "nav.labReports", href: "/lab-reports", icon: FileText },
+  { key: "nav.labTrends", href: "/lab-results/trends", icon: LineChart },
+  { key: "nav.caregivers", href: "/caregivers", icon: Users },
+  { key: "nav.settings", href: "/settings", icon: Settings },
 ];
 
 export function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const { profile, isDemoUser } = useAuth();
+  const { t, isRTL } = useLanguage();
 
   return (
     <aside
       className={clsx(
-        "flex flex-col w-64 bg-slate-900 text-white min-h-screen border-r border-slate-800",
+        "flex flex-col w-64 bg-slate-900 text-white min-h-screen border-r rtl:border-r-0 rtl:border-l border-slate-800",
         className
       )}
       aria-label="Primary Navigation"
@@ -55,9 +56,9 @@ export function Sidebar({ className }: { className?: string }) {
         </div>
         <div>
           <h1 className="font-bold text-base leading-tight tracking-tight text-white">
-            SmartMed
+            {t("common.appName")}
           </h1>
-          <p className="text-xs text-teal-300 font-medium">Adherence Platform</p>
+          <p className="text-xs text-teal-300 font-medium">{t("common.appTagline")}</p>
         </div>
       </div>
 
@@ -65,7 +66,9 @@ export function Sidebar({ className }: { className?: string }) {
       {isDemoUser && (
         <div className="mx-4 mt-3 px-3 py-2 rounded-lg bg-teal-950/80 border border-teal-800/80 flex items-center gap-2 text-xs text-teal-200">
           <ShieldCheck className="w-4 h-4 text-teal-400 flex-shrink-0" />
-          <span>Demo Persona: {profile?.displayName?.split(" ")[0] || "User"}</span>
+          <span>
+            {t("nav.demoPersona")}: {profile?.displayName?.split(" ")[0] || "User"}
+          </span>
         </div>
       )}
 
@@ -77,21 +80,22 @@ export function Sidebar({ className }: { className?: string }) {
               ? pathname === "/dashboard"
               : pathname.startsWith(item.href);
           const Icon = item.icon;
+          const label = t(item.key);
 
           return (
             <Link
-              key={item.name}
+              key={item.key}
               href={item.href}
               className={clsx(
                 "flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px]",
                 isActive
-                  ? "bg-teal-600 text-white shadow-sm"
+                  ? "bg-teal-600 text-white shadow-sm font-semibold"
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               )}
               aria-current={isActive ? "page" : undefined}
             >
               <Icon className="w-5 h-5 flex-shrink-0" />
-              <span>{item.name}</span>
+              <span>{label}</span>
             </Link>
           );
         })}
@@ -99,8 +103,14 @@ export function Sidebar({ className }: { className?: string }) {
 
       {/* Regulatory & Privacy Note */}
       <div className="p-4 border-t border-slate-800 text-[11px] text-slate-400 leading-normal">
-        <p className="font-semibold text-slate-300 mb-0.5">Non-Diagnostic Platform</p>
-        <p>For tracking & adherence organization only. Never alter prescriptions without doctor approval.</p>
+        <p className="font-semibold text-slate-300 mb-0.5">
+          {isRTL ? "منصة تنظيم ومتابعة" : "Non-Diagnostic Platform"}
+        </p>
+        <p>
+          {isRTL
+            ? "لتنظيم الأدوية وتتبع الالتزام فقط. لا تغير وصفاتك دون موافقة طبيبك."
+            : "For tracking & adherence organization only. Never alter prescriptions without doctor approval."}
+        </p>
       </div>
     </aside>
   );

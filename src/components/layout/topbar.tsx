@@ -3,10 +3,12 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { Button } from "@/components/ui/button";
 import { Bell, LogOut, Globe, UserCheck, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { LightingControl } from "@/components/ui/lighting-control";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 
 interface TopbarProps {
   onToggleMobileMenu?: () => void;
@@ -15,6 +17,7 @@ interface TopbarProps {
 
 export function Topbar({ onToggleMobileMenu, isMobileMenuOpen }: TopbarProps) {
   const { profile, signOut, signInAsDemo, isDemoUser } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -50,7 +53,7 @@ export function Topbar({ onToggleMobileMenu, isMobileMenuOpen }: TopbarProps) {
       </div>
 
       {/* Right side: User actions */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Quick Demo Switcher if in demo mode */}
         {isDemoUser && (
           <div className="hidden sm:flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg text-xs">
@@ -58,24 +61,27 @@ export function Topbar({ onToggleMobileMenu, isMobileMenuOpen }: TopbarProps) {
               onClick={() => signInAsDemo("PATIENT")}
               className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                 profile?.role === "PATIENT"
-                  ? "bg-white text-slate-900 shadow-xs"
+                  ? "bg-white text-slate-900 shadow-xs font-semibold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Patient View
+              {t("nav.patientView")}
             </button>
             <button
               onClick={() => signInAsDemo("CAREGIVER")}
               className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                 profile?.role === "CAREGIVER"
-                  ? "bg-white text-slate-900 shadow-xs"
+                  ? "bg-white text-slate-900 shadow-xs font-semibold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Caregiver View
+              {t("nav.caregiverView")}
             </button>
           </div>
         )}
+
+        {/* Language Switch Button */}
+        <LanguageToggle />
 
         {/* Lighting Controller Button */}
         <LightingControl variant="compact" />
@@ -84,7 +90,7 @@ export function Topbar({ onToggleMobileMenu, isMobileMenuOpen }: TopbarProps) {
         <div className="flex items-center gap-2 text-sm text-slate-800 font-medium px-2 py-1 rounded-md bg-slate-50 border border-slate-200">
           <UserCheck className="w-4 h-4 text-teal-600" />
           <span className="max-w-[140px] truncate">
-            {profile?.displayName || "Active Patient"}
+            {profile?.displayName || t("nav.demoPersona")}
           </span>
         </div>
 
@@ -95,10 +101,10 @@ export function Topbar({ onToggleMobileMenu, isMobileMenuOpen }: TopbarProps) {
           onClick={handleSignOut}
           isLoading={isLoggingOut}
           className="text-xs h-9 min-h-[36px]"
-          title="Sign Out"
+          title={t("nav.signOut")}
         >
-          <LogOut className="w-4 h-4 mr-1 text-slate-500" />
-          <span className="hidden sm:inline">Sign Out</span>
+          <LogOut className="w-4 h-4 mr-1 rtl:ml-1 rtl:mr-0 text-slate-500" />
+          <span className="hidden sm:inline">{t("nav.signOut")}</span>
         </Button>
       </div>
     </header>

@@ -257,6 +257,64 @@ test("Rejects caregiver invitation with invalid email address", () => {
 });
 
 // -----------------------------------------------------------------------------
+// Suite 4: Internationalization (i18n) & Arabic Localization
+// -----------------------------------------------------------------------------
+console.log("\nSuite 4: Internationalization (i18n) & Arabic Localization");
+
+import {
+  translations,
+  translateMedicationName,
+  translateBiomarkerName,
+} from "../src/lib/i18n/translations.ts";
+
+test("Translations dictionary includes required bilingual sections in English and Arabic", () => {
+  assert.equal(typeof translations.en, "object");
+  assert.equal(typeof translations.ar, "object");
+
+  const requiredSections = [
+    "common",
+    "nav",
+    "dashboard",
+    "reminders",
+    "medications",
+    "schedules",
+    "doseHistory",
+    "labReports",
+    "labTrends",
+    "caregivers",
+    "settings",
+    "auth",
+    "landing",
+  ];
+
+  for (const sec of requiredSections) {
+    assert.ok(translations.en[sec], `English section ${sec} must be defined`);
+    assert.ok(translations.ar[sec], `Arabic section ${sec} must be defined`);
+    assert.ok(Object.keys(translations.ar[sec]).length > 0, `Arabic section ${sec} must have keys`);
+  }
+});
+
+test("translateMedicationName maps drug names accurately based on language", () => {
+  const enName = translateMedicationName("Metformin", "en");
+  assert.equal(enName, "Metformin");
+
+  const arName = translateMedicationName("Metformin", "ar");
+  assert.ok(arName.includes("ميتفورمين"));
+  assert.ok(arName.includes("Metformin"));
+
+  const unknownName = translateMedicationName("NovelDrugXYZ", "ar");
+  assert.equal(unknownName, "NovelDrugXYZ");
+});
+
+test("translateBiomarkerName maps clinical laboratory terms to authentic Arabic", () => {
+  const hba1cAr = translateBiomarkerName("Hemoglobin A1c", "ar");
+  assert.ok(hba1cAr.includes("السكر التراكمي"));
+
+  const glucoseAr = translateBiomarkerName("Fasting Glucose", "ar");
+  assert.ok(glucoseAr.includes("سكر الدم الصائم"));
+});
+
+// -----------------------------------------------------------------------------
 // Summary
 // -----------------------------------------------------------------------------
 console.log("\n====================================================");

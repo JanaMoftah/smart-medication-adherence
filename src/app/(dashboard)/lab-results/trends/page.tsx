@@ -11,6 +11,8 @@ import { Alert } from "@/components/ui/alert";
 import { LineChart as LineChartIcon, ArrowLeft, Upload, TrendingDown, Info } from "lucide-react";
 import { LabResult } from "@/types";
 import { getConfirmedLabResults } from "@/features/laboratory/actions";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { translateBiomarkerName } from "@/lib/i18n/translations";
 import {
   ResponsiveContainer,
   LineChart,
@@ -25,6 +27,7 @@ import {
 
 export default function LabTrendsPage() {
   const { profile } = useAuth();
+  const { t, language, isRTL } = useLanguage();
   const [results, setResults] = useState<LabResult[]>([]);
   const [selectedBiomarker, setSelectedBiomarker] = useState<string>("Hemoglobin A1c");
   const [loading, setLoading] = useState(true);
@@ -82,42 +85,48 @@ export default function LabTrendsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Biomarker Historical Trends
+              {t("labTrends.title")}
             </h1>
             <p className="text-sm text-slate-500 mt-0.5">
-              Longitudinal trajectory of confirmed laboratory test readings over time
+              {t("labTrends.subtitle")}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <Link href="/lab-reports/upload">
-              <Button variant="primary" size="sm" className="gap-2">
-                <Upload className="w-4 h-4" /> Upload New Report
+              <Button variant="primary" size="sm" className="gap-2 font-semibold">
+                <Upload className="w-4 h-4" /> {t("labReports.uploadButton")}
               </Button>
             </Link>
           </div>
         </div>
 
         {hasUnitMismatch && (
-          <Alert variant="warning" title="Differing Measurement Units Detected">
-            Records for this biomarker contain differing units ({unitsInUse.join(", ")}). Direct numerical comparison may be misleading.
+          <Alert variant="warning" title={isRTL ? "تم رصد اختلاف في وحدات القياس" : "Differing Measurement Units Detected"}>
+            {isRTL
+              ? `تحتوي سجلات هذا المؤشر على وحدات قياس مختلفة (${unitsInUse.join(", ")}). المقارنة الرقمية المباشرة قد لا تكون دقيقة.`
+              : `Records for this biomarker contain differing units (${unitsInUse.join(", ")}). Direct numerical comparison may be misleading.`}
           </Alert>
         )}
 
         {loading ? (
-          <div className="py-16 text-center text-slate-400">Loading biomarker trends...</div>
+          <div className="py-16 text-center text-slate-400">{t("common.loading")}</div>
         ) : results.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
             <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
               <LineChartIcon className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-slate-800">No Confirmed Lab Results</h3>
+            <h3 className="text-base font-semibold text-slate-800">
+              {isRTL ? "لا توجد نتائج مخبرية معتمدة" : "No Confirmed Lab Results"}
+            </h3>
             <p className="text-sm text-slate-500 max-w-sm mx-auto">
-              Upload a lab report and confirm the extracted values to visualize your historical health trajectories.
+              {isRTL
+                ? "ارفع تقريراً مخبرياً وأكّد النتائج المستخرجة لرسم وتتبع مؤشراتك الصحية عبر الزمن."
+                : "Upload a lab report and confirm the extracted values to visualize your historical health trajectories."}
             </p>
             <Link href="/lab-reports/upload">
               <Button variant="primary" size="sm" className="mt-2">
-                Upload First Report
+                {t("labReports.uploadButton")}
               </Button>
             </Link>
           </div>
@@ -135,7 +144,7 @@ export default function LabTrendsPage() {
                       : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
                   }`}
                 >
-                  {name}
+                  {translateBiomarkerName(name, language)}
                 </button>
               ))}
             </div>
@@ -145,17 +154,21 @@ export default function LabTrendsPage() {
               <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
                 <div>
                   <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    {selectedBiomarker}
+                    {translateBiomarkerName(selectedBiomarker, language)}
                     <span className="text-sm font-normal text-slate-500">
                       ({activeUnit})
                     </span>
                   </CardTitle>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {activeRefLow !== null && activeRefHigh !== null
-                      ? `Normal clinical reference interval: ${activeRefLow} - ${activeRefHigh} ${activeUnit}`
+                      ? (isRTL
+                          ? `النطاق المرجعي الطبيعي: ${activeRefLow} - ${activeRefHigh} ${activeUnit}`
+                          : `Normal clinical reference interval: ${activeRefLow} - ${activeRefHigh} ${activeUnit}`)
                       : activeRefHigh !== null
-                      ? `Normal target: < ${activeRefHigh} ${activeUnit}`
-                      : "Reference interval not defined"}
+                      ? (isRTL
+                          ? `المستوى المستهدف: أقل من ${activeRefHigh} ${activeUnit}`
+                          : `Normal target: < ${activeRefHigh} ${activeUnit}`)
+                      : (isRTL ? "النطاق المرجعي غير محدد" : "Reference interval not defined")}
                   </p>
                 </div>
 

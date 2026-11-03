@@ -4,14 +4,17 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 import { HeartPulse, ArrowRight, ShieldCheck, User } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
   const { signIn, signInAsDemo } = useAuth();
+  const { t, isRTL } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +24,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     if (!email || !password) {
-      setError("Please provide both email address and password.");
+      setError(isRTL ? "يرجى إدخال البريد الإلكتروني وكلمة المرور." : "Please provide both email address and password.");
       return;
     }
     setLoading(true);
@@ -29,7 +32,7 @@ export default function LoginPage() {
       await signIn(email, password);
       router.push("/dashboard");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to sign in. Please verify your credentials.";
+      const msg = err instanceof Error ? err.message : (isRTL ? "فشل تسجيل الدخول. يرجى التحقق من بياناتك." : "Failed to sign in. Please verify your credentials.");
       setError(msg);
     } finally {
       setLoading(false);
@@ -42,7 +45,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
+      <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4">
+        <LanguageToggle />
+      </div>
+
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link href="/" className="inline-flex items-center gap-2 mb-4">
           <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md">
@@ -50,10 +57,10 @@ export default function LoginPage() {
           </div>
         </Link>
         <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          Welcome to SmartMed
+          {t("auth.loginTitle")}
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          Sign in to your patient adherence portal
+          {t("auth.loginSubtitle")}
         </p>
       </div>
 
@@ -63,7 +70,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Email Address"
+              label={t("auth.email")}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -73,7 +80,7 @@ export default function LoginPage() {
             />
 
             <Input
-              label="Password"
+              label={t("auth.password")}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -89,13 +96,13 @@ export default function LoginPage() {
                   defaultChecked
                   className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4"
                 />
-                Remember me
+                {isRTL ? "تذكرني" : "Remember me"}
               </label>
               <Link
                 href="/forgot-password"
                 className="font-medium text-teal-700 hover:text-teal-800"
               >
-                Forgot password?
+                {isRTL ? "نسيت كلمة المرور؟" : "Forgot password?"}
               </Link>
             </div>
 
@@ -105,7 +112,7 @@ export default function LoginPage() {
               className="w-full text-base font-semibold"
               isLoading={loading}
             >
-              Sign In to Portal
+              {t("auth.signInBtn")}
             </Button>
           </form>
 
@@ -116,7 +123,7 @@ export default function LoginPage() {
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-white px-2 text-slate-500 font-semibold">
-                Or explore without cloud setup
+                {t("auth.demoBoxTitle")}
               </span>
             </div>
           </div>
@@ -129,7 +136,7 @@ export default function LoginPage() {
               onClick={() => handleDemoLogin("PATIENT")}
               className="text-xs py-2 bg-slate-50 hover:bg-slate-100"
             >
-              <User className="w-3.5 h-3.5 mr-1 text-teal-600" /> Demo Patient
+              <User className="w-3.5 h-3.5 mr-1 rtl:ml-1 rtl:mr-0 text-teal-600" /> {t("nav.patientView")}
             </Button>
             <Button
               type="button"
@@ -138,17 +145,17 @@ export default function LoginPage() {
               onClick={() => handleDemoLogin("CAREGIVER")}
               className="text-xs py-2 bg-slate-50 hover:bg-slate-100"
             >
-              <ShieldCheck className="w-3.5 h-3.5 mr-1 text-blue-600" /> Demo Caregiver
+              <ShieldCheck className="w-3.5 h-3.5 mr-1 rtl:ml-1 rtl:mr-0 text-blue-600" /> {t("nav.caregiverView")}
             </Button>
           </div>
 
           <p className="text-center text-xs text-slate-500">
-            Don&apos;t have an account?{" "}
+            {t("auth.noAccount")}{" "}
             <Link
               href="/register"
               className="font-semibold text-teal-700 hover:text-teal-800"
             >
-              Register here
+              {t("nav.register")}
             </Link>
           </p>
         </div>

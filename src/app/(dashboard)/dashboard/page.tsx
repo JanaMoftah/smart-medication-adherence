@@ -28,10 +28,13 @@ import { getDoseLogs, logDose } from "@/features/dose-logs/actions";
 import { getLabReports } from "@/features/laboratory/actions";
 import { generateDailySlots, calculateAdherenceMetrics, getLocalDateString } from "@/lib/dates/timezone";
 import { ActiveReminderAlert } from "@/components/reminders/active-reminder-alert";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { translateMedicationName, translateInstruction } from "@/lib/i18n/translations";
 import Link from "next/link";
 
 export default function DashboardPage() {
   const { user, profile, loading: authLoading } = useAuth();
+  const { t, language, isRTL } = useLanguage();
   const router = useRouter();
 
   const [medications, setMedications] = useState<Medication[]>([]);
@@ -130,10 +133,14 @@ export default function DashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Good day, {profile?.displayName?.split(" ")[0] || "Patient"}
+              {isRTL
+                ? `مرحباً بك، ${profile?.displayName?.split(" ")[0] || "المريض"}`
+                : `Good day, ${profile?.displayName?.split(" ")[0] || "Patient"}`}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Here is your scheduled medication and health overview for today,{" "}
+              {isRTL
+                ? `إليك جدول أدويتك ومؤشراتك الصحية المجدولة لليوم، `
+                : `Here is your scheduled medication and health overview for today, `}
               <span className="font-semibold text-slate-700">{todayStr}</span>.
             </p>
           </div>
@@ -141,7 +148,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <Link href="/medications/new">
               <Button variant="primary" size="sm" className="gap-2">
-                <Pill className="w-4 h-4" /> Add Medication
+                <Pill className="w-4 h-4" /> {t("medications.addNew")}
               </Button>
             </Link>
           </div>
@@ -152,13 +159,18 @@ export default function DashboardPage() {
 
         {/* Pending Lab Extraction Banner Alert if any */}
         {pendingLabReviews.length > 0 && (
-          <Alert variant="warning" title="Laboratory Extraction Ready for Review">
-            You have {pendingLabReviews.length} diagnostic laboratory report waiting for your confirmation.{" "}
+          <Alert
+            variant="warning"
+            title={isRTL ? "تحليل مخبري بانتظار المراجعة" : "Laboratory Extraction Ready for Review"}
+          >
+            {isRTL
+              ? `لديك ${pendingLabReviews.length} تقرير مخبري بانتظار مراجعتك وتأكيدك. `
+              : `You have ${pendingLabReviews.length} diagnostic laboratory report waiting for your confirmation. `}
             <Link
               href={`/lab-reports/${pendingLabReviews[0].id}`}
-              className="font-bold underline ml-1 hover:text-amber-950"
+              className="font-bold underline ml-1 rtl:mr-1 hover:text-amber-950"
             >
-              Review extracted biomarkers now &rarr;
+              {isRTL ? "مراجعة المؤشرات المستخرجة الآن ←" : "Review extracted biomarkers now →"}
             </Link>
           </Alert>
         )}
@@ -169,13 +181,15 @@ export default function DashboardPage() {
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Today&apos;s Adherence
+                  {t("dashboard.adherenceRate")}
                 </p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
                   {metrics.adherencePercentage}%
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {takenCount} of {todaySlots.length} doses taken
+                  {isRTL
+                    ? `تم تناول ${takenCount} من أصل ${todaySlots.length} جرعات`
+                    : `${takenCount} of ${todaySlots.length} doses taken`}
                 </p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
@@ -188,12 +202,14 @@ export default function DashboardPage() {
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Active Prescriptions
+                  {t("dashboard.activePrescriptions")}
                 </p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
                   {medications.filter((m) => m.status === "ACTIVE").length}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">In active daily regimen</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {isRTL ? "ضمن الجدول اليومي النشط" : "In active daily regimen"}
+                </p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
                 <Pill className="w-6 h-6" />
@@ -205,12 +221,14 @@ export default function DashboardPage() {
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Pending Doses
+                  {isRTL ? "الجرعات المتبقية اليوم" : "Pending Doses"}
                 </p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
                   {metrics.pendingCount}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">Remaining for today</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {isRTL ? "متبقية لليوم" : "Remaining for today"}
+                </p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
                 <Clock className="w-6 h-6" />
@@ -222,12 +240,14 @@ export default function DashboardPage() {
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Diagnostic Reports
+                  {t("labReports.title")}
                 </p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
                   {labReports.length}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">Logged lab documents</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {isRTL ? "مستندات التحاليل المسجلة" : "Logged lab documents"}
+                </p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
                 <FileText className="w-6 h-6" />
@@ -242,34 +262,40 @@ export default function DashboardPage() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <CalendarCheck2 className="w-5 h-5 text-teal-700" />
-                Today&apos;s Medication Schedule
+                {t("dashboard.upcomingDoses")}
               </CardTitle>
               <p className="text-sm text-slate-500 mt-0.5">
-                Record whether you took or skipped scheduled doses
+                {isRTL
+                  ? "تسجيل ما إذا كنت قد تناولت الجرعات المحددة أو تخطيتها"
+                  : "Record whether you took or skipped scheduled doses"}
               </p>
             </div>
             <Link href="/dose-history">
               <Button variant="ghost" size="sm" className="text-xs text-slate-600 gap-1">
-                Full Dose History <ArrowRight className="w-3.5 h-3.5" />
+                {t("doseHistory.title")} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </Button>
             </Link>
           </CardHeader>
 
           <CardContent className="pt-6">
             {isLoading ? (
-              <div className="py-12 text-center text-slate-400">Loading daily schedule...</div>
+              <div className="py-12 text-center text-slate-400">{t("common.loading")}</div>
             ) : todaySlots.length === 0 ? (
               <div className="py-12 text-center space-y-3">
                 <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
                   <Pill className="w-6 h-6" />
                 </div>
-                <h4 className="text-base font-semibold text-slate-800">No Doses Scheduled for Today</h4>
+                <h4 className="text-base font-semibold text-slate-800">
+                  {t("dashboard.allCaughtUp")}
+                </h4>
                 <p className="text-sm text-slate-500 max-w-sm mx-auto">
-                  You don&apos;t have any active medications scheduled for today. Add a new prescription to start receiving reminders.
+                  {isRTL
+                    ? "لا توجد لديك أي أدوية مجدولة لتناولها اليوم. يمكنك إضافة وصفة جديدة لتفعيل التذكيرات."
+                    : "You don't have any active medications scheduled for today. Add a new prescription to start receiving reminders."}
                 </p>
                 <Link href="/medications/new">
                   <Button variant="primary" size="sm" className="mt-2">
-                    + Add Medication
+                    + {t("medications.addNew")}
                   </Button>
                 </Link>
               </div>
@@ -279,6 +305,8 @@ export default function DashboardPage() {
                   const isTaken = slot.status === "TAKEN";
                   const isSkipped = slot.status === "SKIPPED";
                   const isPending = !isTaken && !isSkipped;
+                  const medDisplayName = translateMedicationName(slot.medicationName, language);
+                  const medInstructions = translateInstruction(slot.instructions, language);
 
                   return (
                     <div
@@ -302,13 +330,13 @@ export default function DashboardPage() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-base text-slate-900">
-                              {slot.medicationName}
+                              {medDisplayName}
                             </span>
                             <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                               {slot.strength}
                             </span>
-                            {isTaken && <Badge variant="success">Taken</Badge>}
-                            {isSkipped && <Badge variant="warning">Skipped</Badge>}
+                            {isTaken && <Badge variant="success">{t("dashboard.taken")}</Badge>}
+                            {isSkipped && <Badge variant="warning">{t("dashboard.skipped")}</Badge>}
                           </div>
                           <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
                             <span className="inline-flex items-center gap-1 font-medium text-slate-700">
@@ -316,11 +344,11 @@ export default function DashboardPage() {
                             </span>
                             <span>&bull;</span>
                             <span>{slot.dosageQuantity}</span>
-                            {slot.instructions && (
+                            {medInstructions && (
                               <>
                                 <span>&bull;</span>
                                 <span className="text-slate-600 italic truncate max-w-xs">
-                                  {slot.instructions}
+                                  {medInstructions}
                                 </span>
                               </>
                             )}
@@ -339,7 +367,7 @@ export default function DashboardPage() {
                               className="text-xs border-amber-300 text-amber-800 hover:bg-amber-50"
                               disabled={actionLoading === slot.slotId}
                             >
-                              Skip
+                              {t("dashboard.skipDose")}
                             </Button>
                             <Button
                               variant="success"
@@ -348,18 +376,18 @@ export default function DashboardPage() {
                               isLoading={actionLoading === slot.slotId}
                               className="text-xs gap-1.5 shadow-xs"
                             >
-                              <CheckCircle2 className="w-4 h-4" /> Mark Taken
+                              <CheckCircle2 className="w-4 h-4" /> {t("dashboard.markTaken")}
                             </Button>
                           </>
                         )}
                         {isTaken && (
                           <div className="text-xs font-semibold text-emerald-800 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-100/80">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Recorded
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" /> {t("dashboard.taken")}
                           </div>
                         )}
                         {isSkipped && (
                           <div className="text-xs font-semibold text-amber-800 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-100/80">
-                            <XCircle className="w-4 h-4 text-amber-600" /> Skipped
+                            <XCircle className="w-4 h-4 text-amber-600" /> {t("dashboard.skipped")}
                           </div>
                         )}
                       </div>
@@ -377,15 +405,17 @@ export default function DashboardPage() {
             <CardContent className="pt-5 flex items-center justify-between">
               <div className="space-y-1">
                 <h4 className="font-semibold text-slate-900 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-teal-600" /> Upload Diagnostic Lab Report
+                  <FileText className="w-4 h-4 text-teal-600" /> {t("labReports.uploadButton")}
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Upload PDF or image test sheets for optical text extraction and human review.
+                  {isRTL
+                    ? "رفع تقارير التحاليل الطبية بصيغة PDF أو صورة لمراجعة واستخراج النتائج."
+                    : "Upload PDF or image test sheets for optical text extraction and human review."}
                 </p>
               </div>
               <Link href="/lab-reports/upload">
                 <Button variant="outline" size="sm">
-                  Upload Lab
+                  {t("labReports.uploadButton")}
                 </Button>
               </Link>
             </CardContent>
@@ -395,15 +425,17 @@ export default function DashboardPage() {
             <CardContent className="pt-5 flex items-center justify-between">
               <div className="space-y-1">
                 <h4 className="font-semibold text-slate-900 flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-600" /> Share with Caregivers
+                  <Users className="w-4 h-4 text-blue-600" /> {t("caregivers.title")}
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Grant scoped, revocable read-only access to family members or nurses.
+                  {isRTL
+                    ? "منح صلاحيات اطلاع محددة لأفراد الأسرة أو طاقم التمريض لمتابعة التزامك."
+                    : "Grant scoped, revocable read-only access to family members or nurses."}
                 </p>
               </div>
               <Link href="/caregivers">
                 <Button variant="outline" size="sm">
-                  Manage Access
+                  {isRTL ? "إدارة الصلاحيات" : "Manage Access"}
                 </Button>
               </Link>
             </CardContent>
@@ -415,36 +447,40 @@ export default function DashboardPage() {
       <Modal
         isOpen={!!skipModalSlot}
         onClose={() => setSkipModalSlot(null)}
-        title="Record Skipped Dose"
-        description={`Record reason for skipping ${skipModalSlot?.medicationName} scheduled for ${skipModalSlot?.scheduledTime}`}
+        title={isRTL ? "تسجيل تخطي الجرعة" : "Record Skipped Dose"}
+        description={
+          isRTL
+            ? `تسجيل سبب تخطي جرعة ${translateMedicationName(skipModalSlot?.medicationName || "", language)} المجدولة في ${skipModalSlot?.scheduledTime}`
+            : `Record reason for skipping ${skipModalSlot?.medicationName} scheduled for ${skipModalSlot?.scheduledTime}`
+        }
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-slate-800">
-              Reason for skipping (Optional)
+              {t("reminders.whySkip")}
             </label>
             <select
               value={skipReason}
               onChange={(e) => setSkipReason(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none min-h-[44px]"
             >
-              <option value="FORGOT">Forgot to take in time</option>
-              <option value="FASTING">Fasting for medical/lab test</option>
-              <option value="SIDE_EFFECTS">Experiencing side effects</option>
-              <option value="OUT_OF_MEDICATION">Prescription out of stock</option>
-              <option value="DOCTOR_ADVISED">Advised by physician to hold dose</option>
-              <option value="OTHER">Other reason</option>
+              <option value="FORGOT">{isRTL ? "نسيان الجرعة في موعدها" : "Forgot to take in time"}</option>
+              <option value="FASTING">{isRTL ? "صيام لتحليل طبي / مخبري" : "Fasting for medical/lab test"}</option>
+              <option value="SIDE_EFFECTS">{isRTL ? "ظهور أعراض جانبية" : "Experiencing side effects"}</option>
+              <option value="OUT_OF_MEDICATION">{isRTL ? "نفاد كمية الدواء" : "Prescription out of stock"}</option>
+              <option value="DOCTOR_ADVISED">{isRTL ? "بتوجيه من الطبيب المعالج" : "Advised by physician to hold dose"}</option>
+              <option value="OTHER">{isRTL ? "سبب آخر" : "Other reason"}</option>
             </select>
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-slate-800">
-              Personal Note (Optional)
+              {isRTL ? "ملاحظة شخصية (اختياري)" : "Personal Note (Optional)"}
             </label>
             <textarea
               value={skipNote}
               onChange={(e) => setSkipNote(e.target.value)}
-              placeholder="e.g. Discussed with doctor at 2pm visit"
+              placeholder={isRTL ? "مثال: تم الاتفاق مع الطبيب في موعد الساعة 2" : "e.g. Discussed with doctor at 2pm visit"}
               rows={2}
               className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none"
             />
@@ -452,7 +488,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
             <Button variant="outline" size="sm" onClick={() => setSkipModalSlot(null)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               variant="warning"
@@ -460,7 +496,7 @@ export default function DashboardPage() {
               onClick={handleConfirmSkip}
               isLoading={actionLoading === skipModalSlot?.slotId}
             >
-              Confirm Skip
+              {isRTL ? "تأكيد التخطي" : "Confirm Skip"}
             </Button>
           </div>
         </div>
