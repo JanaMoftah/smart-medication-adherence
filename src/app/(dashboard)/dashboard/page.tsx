@@ -23,7 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { Medication, MedicationSchedule, ScheduledDoseSlot, DoseLog, LabReport } from "@/types";
-import { getMedications, getSchedules } from "@/features/medications/actions";
+import { getMedications, getSchedules, seedStarterMedications } from "@/features/medications/actions";
 import { getDoseLogs, logDose } from "@/features/dose-logs/actions";
 import { getLabReports } from "@/features/laboratory/actions";
 import { generateDailySlots, calculateAdherenceMetrics, getLocalDateString } from "@/lib/dates/timezone";
@@ -33,7 +33,7 @@ import { translateMedicationName, translateInstruction } from "@/lib/i18n/transl
 import Link from "next/link";
 
 export default function DashboardPage() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, isDemoUser, loading: authLoading } = useAuth();
   const { t, language, isRTL } = useLanguage();
   const router = useRouter();
 
@@ -42,6 +42,7 @@ export default function DashboardPage() {
   const [doseLogs, setDoseLogs] = useState<DoseLog[]>([]);
   const [labReports, setLabReports] = useState<LabReport[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [seedingLoading, setSeedingLoading] = useState(false);
 
   // Skip Modal State
   const [skipModalSlot, setSkipModalSlot] = useState<ScheduledDoseSlot | null>(null);
@@ -95,6 +96,19 @@ export default function DashboardPage() {
       await loadDashboardData(profile.uid);
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleLoadStarterMedications = async () => {
+    if (!profile?.uid) return;
+    setSeedingLoading(true);
+    try {
+      await seedStarterMedications(profile.uid);
+      await loadDashboardData(profile.uid);
+    } catch (err) {
+      console.error("Error seeding medications:", err);
+    } finally {
+      setSeedingLoading(false);
     }
   };
 
@@ -293,11 +307,24 @@ export default function DashboardPage() {
                     ? "لا توجد لديك أي أدوية مجدولة لتناولها اليوم. يمكنك إضافة وصفة جديدة لتفعيل التذكيرات."
                     : "You don't have any active medications scheduled for today. Add a new prescription to start receiving reminders."}
                 </p>
-                <Link href="/medications/new">
-                  <Button variant="primary" size="sm" className="mt-2">
-                    + {t("medications.addNew")}
-                  </Button>
-                </Link>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                  <Link href="/medications/new">
+                    <Button variant="primary" size="sm" className="gap-2">
+                      + {t("medications.addNew")}
+                    </Button>
+                  </Link>
+                  {!isDemoUser && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleLoadStarterMedications}
+                      isLoading={seedingLoading}
+                      className="text-xs text-teal-800 border-teal-300 hover:bg-teal-50"
+                    >
+                      {isRTL ? "تحميل عينة وصفات طبية لحسابي" : "Load Clinical Starter Sample"}
+                    </Button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="space-y-3">

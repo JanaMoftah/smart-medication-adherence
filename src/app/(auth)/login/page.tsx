@@ -175,48 +175,39 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          {/* Quick Demo Access Divider */}
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-slate-500 font-semibold">
-                {t("auth.demoBoxTitle")}
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => handleDemoLogin("PATIENT")}
-              className="text-xs py-2 bg-slate-50 hover:bg-slate-100"
-            >
-              <User className="w-3.5 h-3.5 mr-1 rtl:ml-1 rtl:mr-0 text-teal-600" /> {t("nav.patientView")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => handleDemoLogin("CAREGIVER")}
-              className="text-xs py-2 bg-slate-50 hover:bg-slate-100"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 mr-1 rtl:ml-1 rtl:mr-0 text-blue-600" /> {t("nav.caregiverView")}
-            </Button>
-          </div>
-
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-sm text-slate-600">
             {t("auth.noAccount")}{" "}
             <Link
               href="/register"
-              className="font-semibold text-teal-700 hover:text-teal-800"
+              className="font-semibold text-teal-700 hover:text-teal-800 underline"
             >
               {t("nav.register")}
             </Link>
           </p>
+
+          {/* Optional Sandbox Preview Footer */}
+          <div className="pt-4 border-t border-slate-100 text-center">
+            <span className="text-xs text-slate-400 block mb-2">
+              {isRTL ? "ترغب في تجربة المنصة أولاً؟" : "Want to test without signing up?"}
+            </span>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("PATIENT")}
+                className="text-xs font-medium text-slate-500 hover:text-teal-700 underline flex items-center gap-1"
+              >
+                <User className="w-3 h-3" /> {isRTL ? "معاينة المريض" : "Patient Preview"}
+              </button>
+              <span className="text-slate-300">•</span>
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("CAREGIVER")}
+                className="text-xs font-medium text-slate-500 hover:text-blue-700 underline flex items-center gap-1"
+              >
+                <ShieldCheck className="w-3 h-3" /> {isRTL ? "معاينة مقدم الرعاية" : "Caregiver Preview"}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

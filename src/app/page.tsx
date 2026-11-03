@@ -98,22 +98,33 @@ export default function LandingPage() {
               {t("nav.register")} <ArrowRight className="w-5 h-5 rtl:rotate-180" />
             </Button>
           </Link>
-          <Button
-            size="lg"
-            variant="outline"
+          <Link href="/login" className="w-full sm:w-auto">
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full sm:w-auto gap-2 text-base bg-white font-semibold"
+            >
+              {t("nav.signIn")}
+            </Button>
+          </Link>
+        </div>
+
+        {/* Guest Demo Preview Link */}
+        <div className="pt-2 text-xs text-slate-500 flex items-center justify-center gap-3">
+          <span>{isRTL ? "أو جرّب كزائر:" : "Or explore as guest:"}</span>
+          <button
             onClick={() => handleDemoAccess("PATIENT")}
-            className="w-full sm:w-auto gap-2 text-base bg-white font-semibold"
+            className="text-teal-700 hover:underline font-semibold"
           >
-            {t("landing.patientDemoBtn")}
-          </Button>
-          <Button
-            size="lg"
-            variant="ghost"
+            {isRTL ? "معاينة المريض" : "Patient Tour"}
+          </button>
+          <span>•</span>
+          <button
             onClick={() => handleDemoAccess("CAREGIVER")}
-            className="w-full sm:w-auto gap-2 text-sm text-slate-600 hover:text-slate-900 font-semibold"
+            className="text-blue-700 hover:underline font-semibold"
           >
-            {t("landing.caregiverDemoBtn")}
-          </Button>
+            {isRTL ? "معاينة مقدم الرعاية" : "Caregiver Tour"}
+          </button>
         </div>
 
         {/* Regulatory Banner */}

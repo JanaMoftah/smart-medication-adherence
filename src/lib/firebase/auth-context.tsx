@@ -30,6 +30,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   signInAsDemo: (role?: "PATIENT" | "CAREGIVER") => void;
+  exitDemoMode: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -64,26 +65,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isDemoUser, setIsDemoUser] = useState(false);
 
   useEffect(() => {
-    // Check local storage for persisted demo session
-    const savedDemo = localStorage.getItem("smart_med_demo_user");
-    if (savedDemo) {
-      const demoData = savedDemo === "CAREGIVER" ? DEMO_CAREGIVER : DEMO_PATIENT;
-      setProfile(demoData);
-      setIsDemoUser(true);
-      setLoading(false);
-      return;
-    }
-
+    // Primary authenticator: Real Firebase Auth listener
     const unsubscribe = onAuthStateChanged(auth, async (currentUser: any) => {
       setUser(currentUser);
       if (currentUser) {
+        // Real authenticated Firebase session detected: immediately clear any guest demo state
+        localStorage.removeItem("smart_med_demo_user");
+        setIsDemoUser(false);
         try {
           const userDocRef = doc(db, "users", currentUser.uid);
           const snap = await getDoc(userDocRef);
           if (snap.exists()) {
             setProfile(snap.data() as UserProfile);
           } else {
-            // Initialize basic profile if doc doesn't exist
+            // Automatically initialize basic user profile in Cloud Firestore
             const newProfile: UserProfile = {
               uid: currentUser.uid,
               email: currentUser.email || "",
@@ -102,16 +97,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setProfile(newProfile);
           }
         } catch (err) {
-          console.error("Error loading user profile doc:", err);
+          console.error("Error loading user profile doc from Firestore:", err);
+          // Set basic local profile so user can still proceed even if offline
+          setProfile({
+            uid: currentUser.uid,
+            email: currentUser.email || "",
+            displayName: currentUser.displayName || currentUser.email?.split("@")[0] || "Patient",
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            accountStatus: "ACTIVE",
+            role: "PATIENT",
+          });
         }
       } else {
-        setProfile(null);
+        // No active Firebase user: check if guest demo preview was explicitly requested
+        const savedDemo = localStorage.getItem("smart_med_demo_user");
+        if (savedDemo) {
+          const demoData = savedDemo === "CAREGIVER" ? DEMO_CAREGIVER : DEMO_PATIENT;
+          setProfile(demoData);
+          setIsDemoUser(true);
+        } else {
+          setProfile(null);
+          setIsDemoUser(false);
+        }
       }
       setLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
+
+  const exitDemoMode = () => {
+    localStorage.removeItem("smart_med_demo_user");
+    setIsDemoUser(false);
+    setProfile(null);
+    setUser(null);
+  };
 
   const signIn = async (email: string, pass: string) => {
     localStorage.removeItem("smart_med_demo_user");
@@ -233,6 +255,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signInWithGoogle,
         signOut,
         signInAsDemo,
+        exitDemoMode,
       }}
     >
       {children}

@@ -271,3 +271,61 @@ export async function updateMedicationStatus(
     updatedAt: serverTimestamp(),
   });
 }
+
+/**
+ * Seeds starter clinical prescriptions directly into the user's real Cloud Firestore database.
+ * This allows real users to test live adherence features immediately without manual typing.
+ */
+export async function seedStarterMedications(userId: string): Promise<void> {
+  const starterMeds: CreateMedicationInput[] = [
+    {
+      name: "Metformin HCl",
+      form: "TABLET",
+      strength: "500 mg",
+      instructions: "Take 1 tablet twice daily with morning and evening meals.",
+      prescribedBy: "Dr. Evelyn Reed, MD",
+      rxNumber: "RX-8849201",
+      colorTag: "#0f766e",
+      startDate: new Date().toISOString().split("T")[0],
+      schedule: {
+        frequencyType: "DAILY",
+        doseTimes: ["08:00", "20:00"],
+        dosageQuantity: "1 tablet",
+      },
+    },
+    {
+      name: "Lisinopril",
+      form: "TABLET",
+      strength: "10 mg",
+      instructions: "Take 1 tablet once daily in the morning.",
+      prescribedBy: "Dr. Evelyn Reed, MD",
+      rxNumber: "RX-4491023",
+      colorTag: "#2563eb",
+      startDate: new Date().toISOString().split("T")[0],
+      schedule: {
+        frequencyType: "DAILY",
+        doseTimes: ["08:00"],
+        dosageQuantity: "1 tablet",
+      },
+    },
+    {
+      name: "Atorvastatin Calcium",
+      form: "TABLET",
+      strength: "20 mg",
+      instructions: "Take 1 tablet at bedtime.",
+      prescribedBy: "Dr. Evelyn Reed, MD",
+      rxNumber: "RX-7731920",
+      colorTag: "#7c3aed",
+      startDate: new Date().toISOString().split("T")[0],
+      schedule: {
+        frequencyType: "DAILY",
+        doseTimes: ["21:00"],
+        dosageQuantity: "1 tablet",
+      },
+    },
+  ];
+
+  for (const med of starterMeds) {
+    await createMedication(userId, med);
+  }
+}

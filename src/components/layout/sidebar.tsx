@@ -38,7 +38,7 @@ const navItems: NavItem[] = [
 
 export function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
-  const { profile, isDemoUser } = useAuth();
+  const { profile, isDemoUser, exitDemoMode } = useAuth();
   const { t, isRTL } = useLanguage();
 
   return (
@@ -64,11 +64,25 @@ export function Sidebar({ className }: { className?: string }) {
 
       {/* Demo Persona Indicator if active */}
       {isDemoUser && (
-        <div className="mx-4 mt-3 px-3 py-2 rounded-lg bg-teal-950/80 border border-teal-800/80 flex items-center gap-2 text-xs text-teal-200">
-          <ShieldCheck className="w-4 h-4 text-teal-400 flex-shrink-0" />
-          <span>
-            {t("nav.demoPersona")}: {profile?.displayName?.split(" ")[0] || "User"}
-          </span>
+        <div className="mx-3 mt-3 p-3 rounded-xl bg-amber-950/80 border border-amber-700/60 flex flex-col gap-2 text-xs text-amber-200">
+          <div className="flex items-center gap-1.5 font-bold text-amber-300">
+            <ShieldCheck className="w-4 h-4 text-amber-400 flex-shrink-0" />
+            <span>{isRTL ? "وضع التجربة التوضيحية" : "Demo Preview Sandbox"}</span>
+          </div>
+          <p className="text-[11px] text-amber-200/80 leading-snug">
+            {isRTL
+              ? "أنت تتصفح بيانات تجريبية غير متصلة بحسابك الحقيقي."
+              : "You are previewing sample data. Not saved to your cloud account."}
+          </p>
+          <button
+            onClick={() => {
+              exitDemoMode();
+              window.location.href = "/login";
+            }}
+            className="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs text-center transition-colors shadow-sm"
+          >
+            {isRTL ? "الخروج وتسجيل الدخول" : "Exit Demo & Sign In"}
+          </button>
         </div>
       )}
 
