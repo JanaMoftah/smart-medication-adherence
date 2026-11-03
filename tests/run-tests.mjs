@@ -292,6 +292,12 @@ test("Translations dictionary includes required bilingual sections in English an
     assert.ok(translations.ar[sec], `Arabic section ${sec} must be defined`);
     assert.ok(Object.keys(translations.ar[sec]).length > 0, `Arabic section ${sec} must have keys`);
   }
+
+  // Google sign-in localized keys
+  assert.equal(translations.en.auth.continueWithGoogle, "Continue with Google");
+  assert.equal(translations.ar.auth.continueWithGoogle, "المتابعة باستخدام Google");
+  assert.ok(translations.en.auth.googleSignInFailed);
+  assert.ok(translations.ar.auth.googleSignInFailed);
 });
 
 test("translateMedicationName maps drug names accurately based on language", () => {

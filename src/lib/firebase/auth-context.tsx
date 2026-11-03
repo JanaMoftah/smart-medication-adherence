@@ -11,6 +11,8 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
   signOut as firebaseSignOut,
   sendEmailVerification,
 } from "firebase/auth";
@@ -25,6 +27,7 @@ interface AuthContextType {
   isDemoUser: boolean;
   signIn: (email: string, pass: string) => Promise<void>;
   signUp: (email: string, pass: string, displayName: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   signInAsDemo: (role?: "PATIENT" | "CAREGIVER") => void;
 }
@@ -143,6 +146,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const signInWithGoogle = async () => {
+    localStorage.removeItem("smart_med_demo_user");
+    setIsDemoUser(false);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const cred = await signInWithPopup(auth, provider);
+    setUser(cred.user);
+
+    // Verify or initialize user profile document in Firestore
+    try {
+      const userDocRef = doc(db, "users", cred.user.uid);
+      const snap = await getDoc(userDocRef);
+      if (snap.exists()) {
+        setProfile(snap.data() as UserProfile);
+      } else {
+        const newProfile: UserProfile = {
+          uid: cred.user.uid,
+          email: cred.user.email || "",
+          displayName: cred.user.displayName || cred.user.email?.split("@")[0] || "Patient",
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          accountStatus: "ACTIVE",
+          role: "PATIENT",
+        };
+        await setDoc(userDocRef, {
+          ...newProfile,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setProfile(newProfile);
+      }
+    } catch (err) {
+      console.error("Error establishing Google user profile in Firestore:", err);
+    }
+  };
+
   const signOut = async () => {
     localStorage.removeItem("smart_med_demo_user");
     setIsDemoUser(false);
@@ -190,6 +230,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isDemoUser,
         signIn,
         signUp,
+        signInWithGoogle,
         signOut,
         signInAsDemo,
       }}

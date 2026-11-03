@@ -43,6 +43,12 @@ declare module "firebase/auth" {
   export function onAuthStateChanged(auth: Auth, nextOrObserver: (user: User | null) => void): () => void;
   export function signInWithEmailAndPassword(auth: Auth, email: string, pass: string): Promise<UserCredential>;
   export function createUserWithEmailAndPassword(auth: Auth, email: string, pass: string): Promise<UserCredential>;
+  export class GoogleAuthProvider {
+    constructor();
+    addScope(scope: string): this;
+    setCustomParameters(customOAuthParameters: Record<string, string>): this;
+  }
+  export function signInWithPopup(auth: Auth, provider: any): Promise<UserCredential>;
   export function signOut(auth: Auth): Promise<void>;
   export function sendEmailVerification(user: User): Promise<void>;
   export function sendPasswordResetEmail(auth: Auth, email: string): Promise<void>;
@@ -92,6 +98,14 @@ declare module "firebase/storage" {
   export function ref(storage: FirebaseStorage, path?: string): any;
   export function uploadBytesResumable(ref: any, data: any, metadata?: any): any;
   export function getDownloadURL(ref: any): Promise<string>;
+}
+
+declare module "firebase/analytics" {
+  export interface Analytics {
+    app: any;
+  }
+  export function getAnalytics(app?: any): Analytics;
+  export function isSupported(): Promise<boolean>;
 }
 
 declare module "firebase-admin" {
