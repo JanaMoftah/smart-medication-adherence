@@ -38,7 +38,7 @@ export function Alert({
       {...props}
     >
       {icons[variant]}
-      <div className="flex-1">
+      <div className="flex-1 min-w-0 break-words">
         {title && <h5 className="font-semibold mb-0.5">{title}</h5>}
         <div className="text-sm opacity-90">{children}</div>
       </div>

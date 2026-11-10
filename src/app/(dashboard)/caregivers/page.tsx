@@ -105,29 +105,29 @@ export default function CaregiversPage() {
   };
 
   const handleCopyLink = () => {
-    if (!generatedInvite?.url) return;
+    if (!generatedInvite) return;
     navigator.clipboard.writeText(generatedInvite.url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleRevoke = async (relId: string) => {
-    if (!confirm(isRTL ? "هل أنت متأكد من إلغاء صلاحية الوصول لمقدم الرعاية هذا؟" : "Are you sure you want to revoke caregiver access for this user?")) return;
-    await revokeCaregiverAccess(relId);
-    if (profile?.uid) loadCaregivers(profile.uid);
+  const handleRevoke = async (relationshipId: string) => {
+    if (!profile?.uid) return;
+    await revokeCaregiverAccess(relationshipId);
+    await loadCaregivers(profile.uid);
   };
 
   const activeRels = relationships.filter((r) => r.status === "ACTIVE");
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-6xl mx-auto w-full min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
               {t("caregivers.title")}
             </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {t("caregivers.subtitle")}
             </p>
           </div>
@@ -137,19 +137,20 @@ export default function CaregiversPage() {
             size="md"
             onClick={() => {
               setGeneratedInvite(null);
+              setEmail("");
               setIsInviteOpen(true);
             }}
-            className="gap-2 shadow-sm font-semibold"
+            className="gap-2 shadow-apple w-full sm:w-auto min-h-[44px]"
           >
-            <UserPlus className="w-5 h-5" /> {t("caregivers.inviteButton")}
+            <UserPlus className="w-5 h-5 flex-shrink-0" /> {t("caregivers.inviteButton")}
           </Button>
         </div>
 
-        {/* Security Rule Card */}
-        <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-teal-700 flex-shrink-0 mt-0.5" />
+        {/* Security & Access Notice */}
+        <div className="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800 text-xs text-teal-950 dark:text-teal-200 flex items-start gap-3 shadow-apple">
+          <ShieldCheck className="w-5 h-5 text-teal-700 dark:text-teal-400 flex-shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <span className="font-bold block mb-0.5">
+            <span className="font-bold block mb-0.5 text-teal-900 dark:text-teal-300">
               {isRTL ? "ضمان الأمان والحد الأدنى من الصلاحيات" : "Least-Privilege Security Guarantee"}
             </span>
             {isRTL
@@ -159,49 +160,50 @@ export default function CaregiversPage() {
         </div>
 
         {/* Active Caregivers List */}
-        <Card className="border-slate-200">
-          <CardHeader className="border-b border-slate-100 pb-3">
-            <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Users className="w-4 h-4 text-teal-600" />
+        <Card className="border-slate-200/80 dark:border-slate-800 shadow-apple-card p-0 overflow-hidden">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 p-4 sm:p-5">
+            <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Users className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0" />
               {t("caregivers.activeCaregivers")}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
-              <div className="py-12 text-center text-slate-400">{t("common.loading")}</div>
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">{t("common.loading")}</div>
             ) : activeRels.length === 0 ? (
-              <div className="p-10 text-center space-y-3">
-                <p className="text-sm text-slate-500">
+              <div className="p-8 sm:p-12 text-center space-y-3">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                   {t("caregivers.noCaregivers")}
                 </p>
                 <Button
                   variant="primary"
                   size="sm"
                   onClick={() => setIsInviteOpen(true)}
+                  className="min-h-[44px]"
                 >
                   {t("caregivers.inviteButton")}
                 </Button>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {activeRels.map((rel) => (
                   <div
                     key={rel.id}
-                    className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50"
+                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 dark:hover:bg-slate-850/50"
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 text-base">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-slate-900 dark:text-white text-sm sm:text-base break-all">
                           {rel.caregiverEmail}
                         </span>
-                        <Badge variant="success">{isRTL ? "نشط" : "Active"}</Badge>
+                        <Badge variant="success" className="flex-shrink-0">{isRTL ? "نشط" : "Active"}</Badge>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-2">
                         <span className="text-xs text-slate-400 font-medium">{t("caregivers.permissionsLabel")}:</span>
                         {rel.permissions.map((p) => (
                           <span
                             key={p}
-                            className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium"
+                            className="text-xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
                           >
                             {p === "VIEW_SCHEDULE"
                               ? (isRTL ? "الجدول" : "SCHEDULE")
@@ -211,7 +213,7 @@ export default function CaregiversPage() {
                           </span>
                         ))}
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                         {isRTL
                           ? `مُنح الوصول في: ${new Date(rel.createdAt).toLocaleDateString()}`
                           : `Access granted: ${new Date(rel.createdAt).toLocaleDateString()}`}
@@ -222,9 +224,9 @@ export default function CaregiversPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleRevoke(rel.id)}
-                      className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-slate-200 gap-1.5 self-end sm:self-center"
+                      className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-slate-200 dark:border-slate-700 gap-1.5 self-stretch sm:self-center min-h-[44px]"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> {t("caregivers.revokeButton")}
+                      <Trash2 className="w-3.5 h-3.5 flex-shrink-0" /> {t("caregivers.revokeButton")}
                     </Button>
                   </div>
                 ))}
@@ -243,25 +245,25 @@ export default function CaregiversPage() {
       >
         {generatedInvite ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 block">
+            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
                 {isRTL ? "تم إنشاء رابط الدعوة بنجاح" : "Invitation Link Created"}
               </span>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isRTL ? "أرسل هذا الرابط الآمن لمرافقك. تنتهي صلاحية الرابط خلال 72 ساعة." : "Send this secure link to your caregiver. It will expire in 72 hours."}
               </p>
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
                 <input
                   type="text"
                   readOnly
                   value={generatedInvite.url}
-                  className="w-full text-xs font-mono bg-white p-2.5 rounded-lg border border-slate-300"
+                  className="w-full text-xs font-mono bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 min-h-[44px]"
                 />
                 <Button
                   size="sm"
                   variant="primary"
                   onClick={handleCopyLink}
-                  className="gap-1 flex-shrink-0"
+                  className="gap-1 flex-shrink-0 min-h-[44px]"
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   {copied ? (isRTL ? "تم النسخ" : "Copied") : (isRTL ? "نسخ" : "Copy")}
@@ -277,6 +279,7 @@ export default function CaregiversPage() {
                   setIsInviteOpen(false);
                   if (profile?.uid) loadCaregivers(profile.uid);
                 }}
+                className="w-full sm:w-auto min-h-[44px]"
               >
                 {t("common.close")}
               </Button>
@@ -296,21 +299,14 @@ export default function CaregiversPage() {
             />
 
             <div className="space-y-2.5 pt-2">
-              <label className="block text-sm font-semibold text-slate-800">
+              <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                 {isRTL ? "تحديد الصلاحيات المصرح بها:" : "Select Granular Permissions (Least-Privilege):"}
               </label>
-              {SCOPES_CONFIG.map(({ scope, label, desc }) => {
-                const scopeLabel =
-                  scope === "VIEW_SCHEDULE"
-                    ? t("caregivers.scopeSchedule")
-                    : scope === "VIEW_DOSE_LOGS"
-                    ? t("caregivers.scopeDoses")
-                    : t("caregivers.scopeLabs");
-
-                return (
+              <div className="space-y-2">
+                {SCOPES_CONFIG.map(({ scope, label, desc }) => (
                   <label
                     key={scope}
-                    className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors"
+                    className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                   >
                     <input
                       type="checkbox"
@@ -319,20 +315,36 @@ export default function CaregiversPage() {
                       className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
                     />
                     <div>
-                      <span className="block text-sm font-semibold text-slate-900">{scopeLabel}</span>
-                      <span className="block text-xs text-slate-500 leading-normal">{desc}</span>
+                      <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 block">
+                        {label}
+                      </span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5 leading-relaxed">
+                        {desc}
+                      </span>
                     </div>
                   </label>
-                );
-              })}
+                ))}
+              </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-              <Button type="button" variant="outline" onClick={() => setIsInviteOpen(false)}>
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsInviteOpen(false)}
+                className="w-full sm:w-auto min-h-[44px]"
+              >
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" variant="primary" isLoading={actionLoading}>
-                {t("caregivers.generateInviteBtn")}
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                isLoading={actionLoading}
+                className="w-full sm:w-auto min-h-[44px]"
+              >
+                {isRTL ? "إنشاء رابط الدعوة" : "Generate Secure Link"}
               </Button>
             </div>
           </form>

@@ -69,40 +69,40 @@ export default function MedicationsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-6xl mx-auto w-full min-w-0">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
               {t("medications.title")}
             </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {t("medications.subtitle")}
             </p>
           </div>
 
-          <Link href="/medications/new">
-            <Button variant="primary" size="md" className="gap-2 shadow-sm font-semibold">
-              <Plus className="w-5 h-5" /> {t("medications.addNew")}
+          <Link href="/medications/new" className="w-full sm:w-auto">
+            <Button variant="primary" size="md" className="gap-2 shadow-apple font-semibold w-full sm:w-auto min-h-[44px]">
+              <Plus className="w-5 h-5 flex-shrink-0" /> {t("medications.addNew")}
             </Button>
           </Link>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-apple">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 rtl:left-auto rtl:right-3.5 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 rtl:left-auto rtl:right-3.5 top-3.5 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isRTL ? "البحث بالاسم أو التركيز..." : "Search medication name or strength..."}
-              className="w-full pl-10 rtl:pl-4 rtl:pr-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full pl-10 rtl:pl-4 rtl:pr-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none min-h-[44px]"
             />
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto text-xs">
-            <span className="text-slate-500 font-medium">{t("common.filter")}:</span>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 self-stretch sm:self-auto text-xs">
+            <span className="text-slate-500 dark:text-slate-400 font-medium">{t("common.filter")}:</span>
             {(["ACTIVE", "ARCHIVED", "ALL"] as const).map((status) => {
               const label =
                 status === "ACTIVE"
@@ -115,10 +115,10 @@ export default function MedicationsPage() {
                 <button
                   key={status}
                   onClick={() => setFilterStatus(status)}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  className={`px-3 py-2 rounded-xl font-medium transition-all active:scale-95 min-h-[38px] ${
                     filterStatus === status
-                      ? "bg-teal-700 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-teal-700 text-white shadow-apple font-semibold dark:bg-teal-600"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                   }`}
                 >
                   {label}
@@ -130,26 +130,26 @@ export default function MedicationsPage() {
 
         {/* Medications Grid */}
         {loading ? (
-          <div className="py-12 text-center text-slate-400">{t("common.loading")}</div>
+          <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">{t("common.loading")}</div>
         ) : filteredMeds.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
-            <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 sm:p-12 text-center space-y-3 shadow-apple-card">
+            <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto">
               <Pill className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-slate-800">{t("medications.noMedsFound")}</h3>
-            <p className="text-sm text-slate-500 max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t("medications.noMedsFound")}</h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed px-4">
               {searchQuery
                 ? (isRTL ? `لم يتم العثور على أدوية مطابقة للبحث "${searchQuery}".` : `No medications match the search "${searchQuery}".`)
                 : t("medications.startAdding")}
             </p>
-            <Link href="/medications/new">
-              <Button variant="primary" size="sm" className="mt-2">
+            <Link href="/medications/new" className="inline-block pt-2">
+              <Button variant="primary" size="md">
                 + {t("medications.addNew")}
               </Button>
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredMeds.map((med) => {
               const medSchedules = schedules.filter((s) => s.medicationId === med.id);
               const medDisplayName = translateMedicationName(med.name, language);
@@ -158,37 +158,37 @@ export default function MedicationsPage() {
               return (
                 <Card
                   key={med.id}
-                  className="flex flex-col justify-between border-slate-200 hover:border-slate-300 transition-all shadow-xs"
+                  className="flex flex-col justify-between border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-apple p-0 overflow-hidden"
                 >
-                  <CardContent className="pt-5 space-y-4">
+                  <CardContent className="p-4 sm:p-5 space-y-4">
                     {/* Header Pill */}
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-xs flex-shrink-0"
+                          className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shadow-apple flex-shrink-0"
                           style={{ backgroundColor: med.colorTag || "#0f766e" }}
                         >
                           <Pill className="w-5 h-5" />
                         </div>
-                        <div>
-                          <h3 className="font-bold text-base text-slate-900 leading-tight">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-tight break-words">
                             {medDisplayName}
                           </h3>
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-block mt-0.5">
                             {med.strength} &bull; {med.form}
                           </span>
                         </div>
                       </div>
 
-                      <Badge variant={med.status === "ACTIVE" ? "success" : "default"}>
+                      <Badge variant={med.status === "ACTIVE" ? "success" : "default"} className="flex-shrink-0">
                         {med.status === "ACTIVE" ? (isRTL ? "نشط" : "Active") : (isRTL ? "مؤرشف" : "Archived")}
                       </Badge>
                     </div>
 
                     {/* Prescribed Instructions */}
                     {medInstructions && (
-                      <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-700 leading-relaxed">
-                        <span className="font-semibold text-slate-900 block mb-0.5">
+                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed break-words">
+                        <span className="font-bold text-slate-900 dark:text-slate-100 block mb-0.5">
                           {t("medications.instructions")}:
                         </span>
                         {medInstructions}
@@ -196,13 +196,13 @@ export default function MedicationsPage() {
                     )}
 
                     {/* Schedule times */}
-                    <div className="text-xs text-slate-600 space-y-1 border-t border-slate-100 pt-3">
-                      <div className="flex items-center gap-1.5 font-medium text-slate-800">
-                        <Clock className="w-3.5 h-3.5 text-teal-600" />
+                    <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3">
+                      <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
+                        <Clock className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
                         <span>{isRTL ? "مواعيد الجرعات المجدولة:" : "Scheduled Cadence:"}</span>
                       </div>
                       {medSchedules.length > 0 ? (
-                        <div className="pl-5 rtl:pl-0 rtl:pr-5 text-slate-600">
+                        <div className="pl-5 rtl:pl-0 rtl:pr-5 text-slate-600 dark:text-slate-400 space-y-0.5 break-words">
                           {medSchedules.map((s) => (
                             <div key={s.id}>
                               {s.frequencyType}: {s.doseTimes.join(", ")} ({s.dosageQuantity})
@@ -210,26 +210,26 @@ export default function MedicationsPage() {
                           ))}
                         </div>
                       ) : (
-                        <p className="pl-5 rtl:pl-0 rtl:pr-5 text-slate-400 italic">
+                        <p className="pl-5 rtl:pl-0 rtl:pr-5 text-slate-400 dark:text-slate-500 italic">
                           {isRTL ? "لا توجد مواعيد ثابتة (عند اللزوم / PRN)" : "No scheduled times set (As needed / PRN)"}
                         </p>
                       )}
                     </div>
 
                     {/* Dates & Doctor info */}
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-800 pt-3">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" /> {isRTL ? `بدأ: ${med.startDate}` : `Started: ${med.startDate}`}
+                        <Calendar className="w-3 h-3 flex-shrink-0" /> {isRTL ? `بدأ: ${med.startDate}` : `Started: ${med.startDate}`}
                       </span>
-                      {med.prescribedBy && <span>{med.prescribedBy}</span>}
+                      {med.prescribedBy && <span className="truncate max-w-[140px]">{med.prescribedBy}</span>}
                     </div>
                   </CardContent>
 
-                  {/* Card Action Footer */}
-                  <div className="px-5 py-3 bg-slate-50/80 border-t border-slate-100 rounded-b-xl flex items-center justify-between text-xs">
+                  {/* Card Action Footer - Full 44px Touch Targets */}
+                  <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <button
                       onClick={() => handleToggleArchive(med)}
-                      className="text-slate-500 hover:text-slate-800 font-medium flex items-center gap-1"
+                      className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium flex items-center gap-1.5 min-h-[44px] min-w-[44px]"
                     >
                       <Archive className="w-3.5 h-3.5" />
                       {med.status === "ACTIVE"
@@ -238,7 +238,7 @@ export default function MedicationsPage() {
                     </button>
                     <Link
                       href={`/medications/new?edit=${med.id}`}
-                      className="text-teal-700 hover:text-teal-900 font-medium"
+                      className="text-teal-700 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 font-semibold min-h-[44px] flex items-center"
                     >
                       {isRTL ? "تعديل التفاصيل ←" : "Edit Details →"}
                     </Link>

@@ -130,9 +130,9 @@ export function LightingControl({
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
         >
-          <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 text-left rtl:text-right">
             <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               Website Lighting Control
             </p>
@@ -155,7 +155,7 @@ export function LightingControl({
                     setLightingMode(option.mode);
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors text-xs ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left rtl:text-right transition-colors text-xs ${
                     isSelected
                       ? "bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 font-semibold"
                       : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -173,7 +173,7 @@ export function LightingControl({
                     </div>
                   </div>
                   {isSelected && (
-                    <Check className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0 ml-2" />
+                    <Check className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0 ml-2 rtl:ml-0 rtl:mr-2" />
                   )}
                 </button>
               );

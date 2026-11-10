@@ -73,7 +73,6 @@ export default function NewMedicationPage() {
   };
 
   const handleQuickOCRPrepopulate = () => {
-    // Quick demonstration helper for OCR package recognition
     setName("Metformin Hydrochloride");
     setStrength("500 mg");
     setForm("TABLET");
@@ -105,23 +104,20 @@ export default function NewMedicationPage() {
         instructions: instructions.trim() || undefined,
         prescribedBy: prescribedBy.trim() || undefined,
         rxNumber: rxNumber.trim() || undefined,
-        colorTag,
         startDate,
-        endDate: endDate || null,
-        schedule:
-          frequencyType !== "AS_NEEDED"
-            ? {
-                frequencyType,
-                doseTimes,
-                dosageQuantity,
-                intervalDays: frequencyType === "INTERVAL_DAYS" ? intervalDays : undefined,
-              }
-            : undefined,
+        endDate: endDate || undefined,
+        colorTag,
+        schedule: {
+          frequencyType,
+          doseTimes,
+          dosageQuantity,
+          intervalDays: frequencyType === "INTERVAL_DAYS" ? intervalDays : undefined,
+        },
       });
 
       router.push("/medications");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to save medication.";
+      const msg = err instanceof Error ? err.message : "Failed to record medication";
       setError(msg);
     } finally {
       setLoading(false);
@@ -130,14 +126,14 @@ export default function NewMedicationPage() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-6 w-full min-w-0">
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link
             href="/medications"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Medications
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Medications
           </Link>
 
           <Button
@@ -145,19 +141,19 @@ export default function NewMedicationPage() {
             variant="outline"
             size="sm"
             onClick={handleQuickOCRPrepopulate}
-            className="text-xs gap-1.5 text-teal-700 bg-teal-50/50 border-teal-200"
+            className="text-xs gap-1.5 text-teal-700 dark:text-teal-300 bg-teal-50/50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800 self-start sm:self-auto min-h-[44px]"
           >
             <Sparkles className="w-3.5 h-3.5" /> Auto-Fill Demo Package
           </Button>
         </div>
 
         <Card>
-          <CardHeader className="border-b border-slate-100 pb-4">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <CardTitle className="flex items-center gap-2">
-              <Pill className="w-5 h-5 text-teal-600" />
+              <Pill className="w-5 h-5 text-teal-600 dark:text-teal-400" />
               Add Prescription or Medication
             </CardTitle>
-            <p className="text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
               Define drug strength, patient instructions, and scheduled reminder times
             </p>
           </CardHeader>
@@ -168,7 +164,7 @@ export default function NewMedicationPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Section 1: Medication Core */}
               <div className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   1. Drug Details
                 </h4>
 
@@ -192,13 +188,13 @@ export default function NewMedicationPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-800">
+                    <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
                       Dosage Form
                     </label>
                     <select
                       value={form}
                       onChange={(e) => setForm(e.target.value as MedicationForm)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none min-h-[44px]"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 shadow-apple focus:border-teal-600 focus:outline-none min-h-[44px]"
                     >
                       {FORM_OPTIONS.map((f) => (
                         <option key={f} value={f}>
@@ -210,16 +206,16 @@ export default function NewMedicationPage() {
 
                   {/* Color Tag Picker */}
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-800">
+                    <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
                       Color Identifier Tag
                     </label>
-                    <div className="flex items-center gap-2 pt-1.5">
+                    <div className="flex flex-wrap items-center gap-2 pt-1.5">
                       {COLOR_OPTIONS.map((c) => (
                         <button
                           key={c}
                           type="button"
                           onClick={() => setColorTag(c)}
-                          className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                           style={{ backgroundColor: c }}
                           aria-label={`Select color ${c}`}
                         >
@@ -231,7 +227,7 @@ export default function NewMedicationPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-800">
+                  <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
                     Prescribed Instructions (Optional)
                   </label>
                   <textarea
@@ -239,7 +235,7 @@ export default function NewMedicationPage() {
                     onChange={(e) => setInstructions(e.target.value)}
                     placeholder="e.g. Take 1 tablet twice daily with morning and evening meals"
                     rows={2}
-                    className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-slate-100 shadow-apple focus:border-teal-600 focus:outline-none"
                   />
                 </div>
 
@@ -276,20 +272,20 @@ export default function NewMedicationPage() {
               </div>
 
               {/* Section 2: Scheduling & Reminders */}
-              <div className="space-y-4 border-t border-slate-100 pt-6">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-teal-600" /> 2. Schedule &amp; Cadence
+              <div className="space-y-4 border-t border-slate-100 dark:border-slate-800 pt-6">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0" /> 2. Schedule &amp; Cadence
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-800">
+                    <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
                       Frequency
                     </label>
                     <select
                       value={frequencyType}
                       onChange={(e) => setFrequencyType(e.target.value as any)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none min-h-[44px]"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 shadow-apple focus:border-teal-600 focus:outline-none min-h-[44px]"
                     >
                       <option value="DAILY">Every Day (Daily)</option>
                       <option value="INTERVAL_DAYS">Interval Cadence (Every X Days)</option>
@@ -319,25 +315,25 @@ export default function NewMedicationPage() {
                 )}
 
                 {frequencyType !== "AS_NEEDED" && (
-                  <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <label className="block text-sm font-semibold text-slate-800">
+                  <div className="space-y-3 bg-slate-50 dark:bg-slate-850 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                       Dose Times of Day (24h or AM/PM)
                     </label>
                     <div className="space-y-2">
                       {doseTimes.map((time, idx) => (
-                        <div key={idx} className="flex items-center gap-3">
+                        <div key={idx} className="flex flex-wrap items-center gap-3">
                           <input
                             type="time"
                             value={time}
                             onChange={(e) => handleTimeChange(idx, e.target.value)}
-                            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none min-h-[44px]"
+                            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none min-h-[44px]"
                             required
                           />
                           {doseTimes.length > 1 && (
                             <button
                               type="button"
                               onClick={() => handleRemoveTime(idx)}
-                              className="text-xs text-red-600 hover:text-red-800 font-medium px-2 py-1"
+                              className="text-xs text-rose-600 hover:text-rose-800 font-semibold px-2 py-2 min-h-[44px]"
                             >
                               Remove
                             </button>
@@ -351,7 +347,7 @@ export default function NewMedicationPage() {
                       variant="outline"
                       size="sm"
                       onClick={handleAddTime}
-                      className="text-xs mt-2"
+                      className="text-xs mt-2 min-h-[44px]"
                     >
                       + Add Another Time of Day
                     </Button>
@@ -360,13 +356,13 @@ export default function NewMedicationPage() {
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
-                <Link href="/medications">
-                  <Button type="button" variant="outline">
+              <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-3">
+                <Link href="/medications" className="w-full sm:w-auto">
+                  <Button type="button" variant="outline" className="w-full sm:w-auto min-h-[44px]">
                     Cancel
                   </Button>
                 </Link>
-                <Button type="submit" variant="primary" isLoading={loading}>
+                <Button type="submit" variant="primary" isLoading={loading} className="w-full sm:w-auto min-h-[44px]">
                   Save Medication &amp; Schedule
                 </Button>
               </div>

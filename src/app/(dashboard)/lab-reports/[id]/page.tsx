@@ -99,9 +99,10 @@ export default function LabReportReviewPage() {
         collectionDate,
         labFacility,
         results: candidates.map((c) => ({
+          candidateId: c.candidateId,
           testName: c.canonicalName,
           testCode: c.testCode,
-          numericValue: Number(c.numericValue),
+          numericValue: Number(c.numericValue) || 0,
           unit: c.unit,
           referenceLow: c.referenceLow,
           referenceHigh: c.referenceHigh,
@@ -109,9 +110,9 @@ export default function LabReportReviewPage() {
         })),
       });
 
-      router.push("/lab-results/trends");
+      router.push("/lab-results");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to confirm lab results.";
+      const msg = err instanceof Error ? err.message : "Failed to confirm lab values.";
       setError(msg);
     } finally {
       setIsSaving(false);
@@ -121,7 +122,7 @@ export default function LabReportReviewPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="py-16 text-center text-slate-400">Loading lab extraction review...</div>
+        <div className="py-16 text-center text-slate-400">Loading document extraction...</div>
       </DashboardLayout>
     );
   }
@@ -130,7 +131,7 @@ export default function LabReportReviewPage() {
     return (
       <DashboardLayout>
         <div className="py-16 text-center space-y-4">
-          <p className="text-slate-600">Lab report document not found.</p>
+          <p className="text-slate-600 dark:text-slate-400">Laboratory report not found or may have been deleted.</p>
           <Link href="/lab-reports">
             <Button variant="outline">Back to Lab Reports</Button>
           </Link>
@@ -143,13 +144,14 @@ export default function LabReportReviewPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="max-w-5xl mx-auto space-y-6 w-full min-w-0">
+        {/* Navigation Breadcrumb & Action Toolbar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link
             href="/lab-reports"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Lab Reports
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Lab Reports
           </Link>
 
           {!isAlreadyVerified && (
@@ -157,9 +159,9 @@ export default function LabReportReviewPage() {
               variant="success"
               onClick={handleConfirmAndSave}
               isLoading={isSaving}
-              className="gap-2 shadow-sm"
+              className="gap-2 shadow-apple w-full sm:w-auto min-h-[44px]"
             >
-              <CheckCircle2 className="w-5 h-5" /> Confirm &amp; Save Verified Results
+              <CheckCircle2 className="w-5 h-5 flex-shrink-0" /> Confirm &amp; Save Verified Results
             </Button>
           )}
         </div>
@@ -173,15 +175,15 @@ export default function LabReportReviewPage() {
         {error && <Alert variant="danger">{error}</Alert>}
 
         {/* Metadata Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-apple">
+          <div className="min-w-0">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Document File
             </label>
-            <p className="font-bold text-slate-900 text-sm mt-0.5 truncate">{report.fileName}</p>
+            <p className="font-bold text-slate-900 dark:text-white text-sm mt-0.5 truncate">{report.fileName}</p>
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="min-w-0">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Performing Facility
             </label>
             <input
@@ -189,11 +191,11 @@ export default function LabReportReviewPage() {
               value={labFacility}
               onChange={(e) => setLabFacility(e.target.value)}
               disabled={isAlreadyVerified}
-              className="mt-0.5 w-full font-medium text-slate-900 text-sm border-b border-dashed border-slate-300 focus:border-teal-600 focus:outline-none bg-transparent"
+              className="mt-0.5 w-full font-medium text-slate-900 dark:text-white text-sm border-b border-dashed border-slate-300 dark:border-slate-700 focus:border-teal-600 focus:outline-none bg-transparent"
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="min-w-0">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Sample Collection Date
             </label>
             <input
@@ -201,20 +203,20 @@ export default function LabReportReviewPage() {
               value={collectionDate}
               onChange={(e) => setCollectionDate(e.target.value)}
               disabled={isAlreadyVerified}
-              className="mt-0.5 font-medium text-slate-900 text-sm border-b border-dashed border-slate-300 focus:border-teal-600 focus:outline-none bg-transparent"
+              className="mt-0.5 font-medium text-slate-900 dark:text-white text-sm border-b border-dashed border-slate-300 dark:border-slate-700 focus:border-teal-600 focus:outline-none bg-transparent"
             />
           </div>
         </div>
 
         {/* Candidates Table Card */}
-        <Card className="border-slate-200">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-teal-600" />
+        <Card className="border-slate-200/80 dark:border-slate-800 p-0 overflow-hidden">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 p-4 sm:p-5">
+            <div className="min-w-0">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
                 Extracted Biomarker Review
               </CardTitle>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                 Review, correct, or discard values before committing to your permanent record
               </p>
             </div>
@@ -224,7 +226,7 @@ export default function LabReportReviewPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleAddCandidate}
-                className="text-xs gap-1"
+                className="text-xs gap-1 self-start sm:self-auto min-h-[44px]"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Missing Test
               </Button>
@@ -232,9 +234,9 @@ export default function LabReportReviewPage() {
           </CardHeader>
 
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <div className="overflow-x-auto w-full">
+              <table className="min-w-[660px] w-full text-left text-sm">
+                <thead className="bg-slate-50 dark:bg-slate-850 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3">Biomarker Name</th>
                     <th className="px-4 py-3">Measured Value</th>
@@ -245,12 +247,12 @@ export default function LabReportReviewPage() {
                     {!isAlreadyVerified && <th className="px-4 py-3 text-right">Action</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {candidates.map((cand, idx) => (
                     <tr
                       key={cand.candidateId || idx}
-                      className={`hover:bg-slate-50/50 transition-colors ${
-                        cand.isOutOfRange ? "bg-rose-50/20" : ""
+                      className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${
+                        cand.isOutOfRange ? "bg-rose-50/20 dark:bg-rose-950/20" : ""
                       }`}
                     >
                       <td className="px-4 py-3">
@@ -261,7 +263,7 @@ export default function LabReportReviewPage() {
                             handleUpdateCandidate(idx, "canonicalName", e.target.value)
                           }
                           disabled={isAlreadyVerified}
-                          className="w-full font-semibold text-slate-900 text-sm border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none bg-transparent"
+                          className="w-full font-semibold text-slate-900 dark:text-white text-sm border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-teal-600 focus:outline-none bg-transparent"
                         />
                       </td>
 
@@ -274,7 +276,7 @@ export default function LabReportReviewPage() {
                             handleUpdateCandidate(idx, "numericValue", parseFloat(e.target.value) || 0)
                           }
                           disabled={isAlreadyVerified}
-                          className="w-24 font-bold text-slate-900 text-sm border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none bg-transparent"
+                          className="w-24 font-bold text-slate-900 dark:text-white text-sm border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-teal-600 focus:outline-none bg-transparent"
                         />
                       </td>
 
@@ -286,11 +288,11 @@ export default function LabReportReviewPage() {
                             handleUpdateCandidate(idx, "unit", e.target.value)
                           }
                           disabled={isAlreadyVerified}
-                          className="w-20 text-slate-600 text-xs border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none bg-transparent"
+                          className="w-20 text-slate-600 dark:text-slate-300 text-xs border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-teal-600 focus:outline-none bg-transparent"
                         />
                       </td>
 
-                      <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {cand.referenceLow !== null && cand.referenceHigh !== null
                           ? `${cand.referenceLow} - ${cand.referenceHigh}`
                           : cand.referenceHigh !== null
@@ -312,8 +314,8 @@ export default function LabReportReviewPage() {
                         <span
                           className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
                             cand.confidence >= 0.85
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-amber-50 text-amber-700"
+                              ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+                              : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
                           }`}
                         >
                           {Math.round(cand.confidence * 100)}%
@@ -325,7 +327,7 @@ export default function LabReportReviewPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteCandidate(idx)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                            className="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
                             title="Discard this row"
                           >
                             <Trash2 className="w-4 h-4" />

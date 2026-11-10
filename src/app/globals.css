@@ -4,22 +4,90 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* Apple System Color Tokens - Light */
+    --system-bg: #f8fafc;
+    --system-card: #ffffff;
+    --system-card-muted: #f1f5f9;
+    --system-card-elevated: #ffffff;
+    --system-border: rgba(15, 23, 42, 0.08);
+    --system-border-strong: rgba(15, 23, 42, 0.16);
+    
+    --label-primary: #0f172a;
+    --label-secondary: #475569;
+    --label-tertiary: #64748b;
+    --label-quaternary: #94a3b8;
+    
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --accent-subtle: #f0fdfa;
+    --accent-border: #99f6e4;
+    --accent-foreground: #ffffff;
+  }
+
+  .dark {
+    /* Apple System Color Tokens - Dark Appearance */
+    --system-bg: #090d16;
+    --system-card: #111827;
+    --system-card-muted: #172033;
+    --system-card-elevated: #1e293b;
+    --system-border: rgba(255, 255, 255, 0.08);
+    --system-border-strong: rgba(255, 255, 255, 0.16);
+    
+    --label-primary: #f8fafc;
+    --label-secondary: #cbd5e1;
+    --label-tertiary: #94a3b8;
+    --label-quaternary: #64748b;
+    
+    --accent: #14b8a6;
+    --accent-hover: #2dd4bf;
+    --accent-subtle: rgba(20, 184, 166, 0.12);
+    --accent-border: rgba(20, 184, 166, 0.3);
+    --accent-foreground: #042f2e;
+  }
+
+  .theme-warm {
+    /* Warm Bedtime Reading / Low-Blue Light Mode */
+    --system-bg: #f7f3ea;
+    --system-card: #fffdfa;
+    --system-card-muted: #efe9dc;
+    --system-card-elevated: #ffffff;
+    --system-border: rgba(68, 51, 34, 0.1);
+    --system-border-strong: rgba(68, 51, 34, 0.2);
+    
+    --label-primary: #29221b;
+    --label-secondary: #574c40;
+    --label-tertiary: #7c6f60;
+    --label-quaternary: #a39483;
+    
+    --accent: #b45309;
+    --accent-hover: #92400e;
+    --accent-subtle: #fef3c7;
+    --accent-border: #fde68a;
+    --accent-foreground: #ffffff;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    background-color: var(--system-bg);
+    color: var(--label-primary);
+    @apply antialiased transition-colors duration-200;
+    font-feature-settings: "rlig" 1, "calt" 1, "cv11" 1;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    max-width: 100vw;
   }
 
-  /* High contrast focus ring for accessibility */
+  html {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* High contrast accessible focus ring */
   *:focus-visible {
     @apply outline-none ring-2 ring-teal-600 ring-offset-2;
   }
 }
 
-/* Reduced motion support */
+/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -31,133 +99,30 @@
   }
 }
 
-/* ========================================================
-   LIGHTING MODES: MIDNIGHT DARK & WARM NIGHT COMFORT
-   ======================================================== */
-
-/* Dark Mode Overrides */
-.dark body {
-  background-color: #0b1120;
-  color: #f1f5f9;
+/* Apple smooth tactile press response */
+.apple-press {
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
+}
+.apple-press:active {
+  transform: scale(0.98);
+  opacity: 0.92;
 }
 
-.dark .bg-white {
-  background-color: #111c33 !important;
+/* Glassmorphism surface */
+.apple-glass {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background-color: rgba(255, 255, 255, 0.82);
+}
+.dark .apple-glass {
+  background-color: rgba(17, 24, 39, 0.82);
+}
+.theme-warm .apple-glass {
+  background-color: rgba(255, 253, 250, 0.88);
 }
 
-.dark .bg-slate-50 {
-  background-color: #0b1120 !important;
+/* Smooth momentum touch scrolling for tables and containers */
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }
-
-.dark .bg-slate-100 {
-  background-color: #18243e !important;
-}
-
-.dark .text-slate-900 {
-  color: #f8fafc !important;
-}
-
-.dark .text-slate-800 {
-  color: #f1f5f9 !important;
-}
-
-.dark .text-slate-700 {
-  color: #e2e8f0 !important;
-}
-
-.dark .text-slate-600 {
-  color: #cbd5e1 !important;
-}
-
-.dark .text-slate-500 {
-  color: #94a3b8 !important;
-}
-
-.dark .border-slate-200 {
-  border-color: #1e2e4a !important;
-}
-
-.dark .border-slate-300 {
-  border-color: #2b3d5e !important;
-}
-
-.dark input,
-.dark select,
-.dark textarea {
-  background-color: #111c33 !important;
-  color: #f8fafc !important;
-  border-color: #1e2e4a !important;
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #64748b !important;
-}
-
-/* Warm Comfort Mode (Low blue-light for evening/bedtime medication logging) */
-.theme-warm body {
-  background-color: #faf6ed;
-  color: #2c251e;
-}
-
-.theme-warm .bg-white {
-  background-color: #fffefb !important;
-}
-
-.theme-warm .bg-slate-50 {
-  background-color: #f5eedf !important;
-}
-
-.theme-warm .border-slate-200 {
-  border-color: #e6dac6 !important;
-}
-
-.theme-warm .text-slate-900 {
-  color: #2b2219 !important;
-}
-
-.theme-warm .text-slate-800 {
-  color: #3d3227 !important;
-}
-
-.theme-warm .text-slate-600 {
-  color: #6a5a4a !important;
-}
-
-/* Combined Dark + Warm Mode (Amber Night) */
-.dark.theme-warm body {
-  background-color: #14110e;
-  color: #f5ece1;
-}
-
-.dark.theme-warm .bg-white {
-  background-color: #1d1814 !important;
-}
-
-.dark.theme-warm .bg-slate-50 {
-  background-color: #14110e !important;
-}
-
-.dark.theme-warm .border-slate-200 {
-  border-color: #2c241d !important;
-}
-
-/* ========================================================
-   RTL (RIGHT-TO-LEFT) SUPPORT FOR ARABIC
-   ======================================================== */
-
-[dir="rtl"] {
-  font-family: 'Segoe UI', Tahoma, Arial, 'Noto Sans Arabic', sans-serif;
-}
-
-[dir="rtl"] input:not([type="time"]):not([type="number"]),
-[dir="rtl"] select,
-[dir="rtl"] textarea {
-  text-align: right;
-}
-
-[dir="rtl"] .font-mono {
-  direction: ltr;
-  display: inline-block;
-}
-

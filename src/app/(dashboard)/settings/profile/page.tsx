@@ -48,7 +48,7 @@ export default function ProfileSettingsPage() {
       <div className="max-w-2xl mx-auto space-y-6">
         <Link
           href="/settings"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 min-h-[44px] py-2"
         >
           <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("common.back")}
         </Link>
@@ -133,7 +133,7 @@ export default function ProfileSettingsPage() {
               </div>
 
               <div className="pt-2 flex justify-end">
-                <Button type="submit" variant="primary">
+                <Button type="submit" variant="primary" className="w-full sm:w-auto min-h-[44px]">
                   {t("common.save")}
                 </Button>
               </div>

@@ -98,8 +98,8 @@ export default function RegisterPage() {
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-white py-8 px-6 shadow-xl rounded-2xl border border-slate-200 sm:px-10 space-y-6">
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-3 sm:px-0">
+        <div className="bg-white dark:bg-slate-900 py-8 px-4 sm:px-10 shadow-apple-card rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-6">
           {error && <Alert variant="danger">{error}</Alert>}
 
           {/* Google Sign-In */}
@@ -107,7 +107,7 @@ export default function RegisterPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading || loading}
-            className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-slate-300 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-100 text-sm font-semibold shadow-apple transition-all active:scale-[0.98] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
               <path
@@ -183,19 +183,19 @@ export default function RegisterPage() {
             />
 
             <div className="pt-2">
-              <label className="flex items-start gap-2.5 text-xs text-slate-600 leading-normal cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400 leading-normal cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
+                  className="rounded border-slate-300 dark:border-slate-700 text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5 flex-shrink-0"
                   required
                 />
                 <span>
                   I understand that SmartMed is a personal tracking tool and not a medical diagnostic
                   or prescribing device. I agree to the{" "}
-                  <Link href="/terms" className="text-teal-700 underline">Terms</Link> and{" "}
-                  <Link href="/privacy" className="text-teal-700 underline">Privacy Policy</Link>.
+                  <Link href="/terms" className="text-teal-700 dark:text-teal-400 underline min-h-[44px] inline-flex items-center">Terms</Link> and{" "}
+                  <Link href="/privacy" className="text-teal-700 dark:text-teal-400 underline min-h-[44px] inline-flex items-center">Privacy Policy</Link>.
                 </span>
               </label>
             </div>
@@ -203,7 +203,7 @@ export default function RegisterPage() {
             <Button
               type="submit"
               variant="primary"
-              className="w-full text-base font-semibold"
+              className="w-full text-base font-semibold min-h-[44px]"
               isLoading={loading}
             >
               Complete Registration
@@ -214,7 +214,7 @@ export default function RegisterPage() {
             {t("auth.haveAccount")}{" "}
             <Link
               href="/login"
-              className="font-semibold text-teal-700 hover:text-teal-800"
+              className="font-semibold text-teal-700 hover:text-teal-800 min-h-[44px] inline-flex items-center"
             >
               {t("nav.login")}
             </Link>

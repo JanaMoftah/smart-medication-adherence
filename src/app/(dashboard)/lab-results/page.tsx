@@ -44,46 +44,46 @@ export default function LabResultsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-6xl mx-auto w-full min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
               Confirmed Laboratory Biomarkers
             </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               Verified clinical test readings extracted from your diagnostic laboratory panels
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link href="/lab-results/trends">
-              <Button variant="primary" size="sm" className="gap-2 shadow-sm">
-                <LineChart className="w-4 h-4" /> Biomarker Trend Charts
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <Link href="/lab-results/trends" className="w-full sm:w-auto">
+              <Button variant="primary" size="sm" className="gap-2 shadow-apple w-full sm:w-auto min-h-[44px]">
+                <LineChart className="w-4 h-4 flex-shrink-0" /> Biomarker Trend Charts
               </Button>
             </Link>
-            <Link href="/lab-reports/upload">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Upload className="w-4 h-4" /> Upload Report
+            <Link href="/lab-reports/upload" className="w-full sm:w-auto">
+              <Button variant="outline" size="sm" className="gap-2 w-full sm:w-auto min-h-[44px]">
+                <Upload className="w-4 h-4 flex-shrink-0" /> Upload Report
               </Button>
             </Link>
           </div>
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-apple">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search biomarker name or unit..."
-              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none min-h-[44px]"
             />
           </div>
 
-          <div className="flex items-center gap-3 self-start sm:self-auto text-xs">
-            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+          <div className="flex items-center gap-3 self-start sm:self-auto text-xs py-1">
+            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700 dark:text-slate-300 min-h-[44px]">
               <input
                 type="checkbox"
                 checked={filterOutOfRange}
@@ -96,50 +96,50 @@ export default function LabResultsPage() {
         </div>
 
         {/* Results Table Card */}
-        <Card className="border-slate-200">
+        <Card className="border-slate-200/80 dark:border-slate-800 p-0 overflow-hidden shadow-apple-card">
           <CardContent className="p-0">
             {loading ? (
-              <div className="py-16 text-center text-slate-400">Loading verified biomarkers...</div>
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">Loading verified biomarkers...</div>
             ) : filteredResults.length === 0 ? (
-              <div className="p-12 text-center space-y-3">
-                <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+              <div className="p-8 sm:p-12 text-center space-y-3">
+                <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto">
                   <FileText className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-semibold text-slate-800">No Laboratory Results Found</h3>
-                <p className="text-sm text-slate-500 max-w-sm mx-auto">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">No Laboratory Results Found</h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed px-4">
                   {searchQuery
                     ? `No biomarkers match the filter "${searchQuery}".`
                     : "Upload a laboratory report and confirm extracted biomarkers to populate your clinical chart."}
                 </p>
-                <Link href="/lab-reports/upload">
-                  <Button variant="primary" size="sm" className="mt-2">
+                <Link href="/lab-reports/upload" className="inline-block pt-2">
+                  <Button variant="primary" size="md">
                     Upload Lab Report
                   </Button>
                 </Link>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <div className="overflow-x-auto w-full">
+                <table className="min-w-[680px] w-full text-left text-sm">
+                  <thead className="bg-slate-50 dark:bg-slate-850 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                     <tr>
-                      <th className="px-6 py-3.5">Biomarker Name</th>
-                      <th className="px-6 py-3.5">Measured Reading</th>
-                      <th className="px-6 py-3.5">Standard Unit</th>
-                      <th className="px-6 py-3.5">Reference Range</th>
-                      <th className="px-6 py-3.5">Clinical Status</th>
-                      <th className="px-6 py-3.5">Collection Date</th>
-                      <th className="px-6 py-3.5 text-right">Trend</th>
+                      <th className="px-5 py-3.5">Biomarker Name</th>
+                      <th className="px-5 py-3.5">Measured Reading</th>
+                      <th className="px-5 py-3.5">Standard Unit</th>
+                      <th className="px-5 py-3.5">Reference Range</th>
+                      <th className="px-5 py-3.5">Clinical Status</th>
+                      <th className="px-5 py-3.5">Collection Date</th>
+                      <th className="px-5 py-3.5 text-right">Trend</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredResults.map((res) => (
                       <tr
                         key={res.id}
-                        className={`hover:bg-slate-50/50 transition-colors ${
-                          res.isOutOfRange ? "bg-rose-50/30" : ""
+                        className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${
+                          res.isOutOfRange ? "bg-rose-50/20 dark:bg-rose-950/20" : ""
                         }`}
                       >
-                        <td className="px-6 py-4 font-bold text-slate-900">
+                        <td className="px-5 py-4 font-bold text-slate-900 dark:text-white">
                           {res.testName}
                           {res.testCode && (
                             <span className="ml-2 text-xs font-normal text-slate-400">
@@ -147,13 +147,13 @@ export default function LabResultsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 font-extrabold text-slate-900 text-base">
+                        <td className="px-5 py-4 font-extrabold text-slate-900 dark:text-white text-base">
                           {res.numericValue}
                         </td>
-                        <td className="px-6 py-4 text-slate-600 font-medium">
+                        <td className="px-5 py-4 text-slate-600 dark:text-slate-400 font-medium">
                           {res.unit}
                         </td>
-                        <td className="px-6 py-4 text-xs text-slate-500 whitespace-nowrap">
+                        <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {res.referenceLow !== null && res.referenceHigh !== null
                             ? `${res.referenceLow} - ${res.referenceHigh}`
                             : res.referenceHigh !== null
@@ -162,19 +162,19 @@ export default function LabResultsPage() {
                             ? `> ${res.referenceLow}`
                             : "—"}
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="px-5 py-4">
                           {res.isOutOfRange ? (
                             <Badge variant="danger">Out of Range</Badge>
                           ) : (
                             <Badge variant="success">Normal</Badge>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-slate-600 text-xs whitespace-nowrap">
+                        <td className="px-5 py-4 text-slate-600 dark:text-slate-400 text-xs whitespace-nowrap">
                           {res.collectionDate}
                         </td>
-                        <td className="px-6 py-4 text-right">
+                        <td className="px-5 py-4 text-right">
                           <Link href={`/lab-results/trends`}>
-                            <Button variant="ghost" size="sm" className="text-xs text-teal-700 hover:text-teal-900 p-1">
+                            <Button variant="ghost" size="sm" className="text-xs text-teal-700 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 min-h-[44px]">
                               View Trend &rarr;
                             </Button>
                           </Link>

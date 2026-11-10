@@ -41,19 +41,19 @@ export default function DoseHistoryPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-6xl mx-auto w-full min-w-0">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
             {t("doseHistory.title")}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
             {t("doseHistory.subtitle")}
           </p>
         </div>
 
         {/* Filter Bar */}
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-500 font-medium">{t("common.filter")}:</span>
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+          <span className="text-slate-500 dark:text-slate-400 font-medium">{t("common.filter")}:</span>
           {(["ALL", "TAKEN", "SKIPPED", "MISSED"] as const).map((status) => {
             const label =
               status === "ALL"
@@ -68,10 +68,10 @@ export default function DoseHistoryPage() {
               <button
                 key={status}
                 onClick={() => setFilter(status)}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                className={`px-3 py-2 rounded-xl font-medium transition-all active:scale-95 min-h-[38px] ${
                   filter === status
-                    ? "bg-teal-700 text-white"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                    ? "bg-teal-700 text-white shadow-apple font-semibold dark:bg-teal-600"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750"
                 }`}
               >
                 {label}
@@ -80,14 +80,14 @@ export default function DoseHistoryPage() {
           })}
         </div>
 
-        <Card className="border-slate-200">
+        <Card className="border-slate-200/80 dark:border-slate-800 shadow-apple-card p-0 overflow-hidden">
           <CardContent className="p-0">
             {loading ? (
-              <div className="py-12 text-center text-slate-400">{t("common.loading")}</div>
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">{t("common.loading")}</div>
             ) : filteredLogs.length === 0 ? (
-              <div className="py-12 text-center text-slate-400">{t("doseHistory.noLogs")}</div>
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm px-4">{t("doseHistory.noLogs")}</div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredLogs.map((log) => {
                   const isTaken = log.status === "TAKEN";
                   const isSkipped = log.status === "SKIPPED";
@@ -96,35 +96,35 @@ export default function DoseHistoryPage() {
                   return (
                     <div
                       key={log.id}
-                      className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors"
+                      className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors"
                     >
-                      <div className="flex items-start gap-3">
-                        <div className="mt-1">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="mt-1 flex-shrink-0">
                           {isTaken ? (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                           ) : isSkipped ? (
-                            <XCircle className="w-5 h-5 text-amber-600" />
+                            <XCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                           ) : (
-                            <AlertCircle className="w-5 h-5 text-rose-600" />
+                            <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                           )}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-slate-900 text-base">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-slate-900 dark:text-white text-sm sm:text-base break-words">
                               {medDisplayName}
                             </span>
-                            <Badge variant={isTaken ? "success" : isSkipped ? "warning" : "danger"}>
+                            <Badge variant={isTaken ? "success" : isSkipped ? "warning" : "danger"} className="flex-shrink-0">
                               {isTaken ? t("dashboard.taken") : isSkipped ? t("dashboard.skipped") : t("dashboard.missed")}
                             </Badge>
                             {log.skipReason && (
-                              <span className="text-xs px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-medium">
+                              <span className="text-xs px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 font-medium flex-shrink-0">
                                 {isRTL ? "السبب:" : "Reason:"} {log.skipReason}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
-                            <span className="font-medium text-slate-700">
-                              {isRTL ? `الموعد المجدول: ${log.scheduledDate} في ${log.scheduledTime}` : `Scheduled Date: ${log.scheduledDate} at ${log.scheduledTime}`}
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {isRTL ? `الموعد: ${log.scheduledDate} في ${log.scheduledTime}` : `Scheduled: ${log.scheduledDate} at ${log.scheduledTime}`}
                             </span>
                             {log.actualTakenAt && (
                               <>
@@ -138,7 +138,7 @@ export default function DoseHistoryPage() {
                             )}
                           </p>
                           {log.notes && (
-                            <p className="text-xs text-slate-600 italic mt-1 bg-slate-50 p-1.5 rounded-md border border-slate-100 inline-block">
+                            <p className="text-xs text-slate-600 dark:text-slate-300 italic mt-1 bg-slate-50 dark:bg-slate-800 p-2 rounded-lg border border-slate-100 dark:border-slate-700 break-words max-w-lg">
                               {isRTL ? "ملاحظة:" : "Note:"} {log.notes}
                             </p>
                           )}

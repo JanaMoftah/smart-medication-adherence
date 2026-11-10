@@ -66,7 +66,7 @@ export default function PrivacySettingsPage() {
       <div className="max-w-2xl mx-auto space-y-6">
         <Link
           href="/settings"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 min-h-[44px] py-2"
         >
           <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("common.back")}
         </Link>
@@ -119,7 +119,7 @@ export default function PrivacySettingsPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleExportData}
-                className="gap-2 flex-shrink-0"
+                className="gap-2 w-full sm:w-auto flex-shrink-0 min-h-[44px]"
               >
                 <Download className="w-4 h-4" /> {isRTL ? "تنزيل JSON" : "Download JSON"}
               </Button>
@@ -141,6 +141,7 @@ export default function PrivacySettingsPage() {
                 variant="danger"
                 size="sm"
                 onClick={() => setIsDeleteOpen(true)}
+                className="w-full sm:w-auto min-h-[44px]"
               >
                 {t("settings.deleteAccountBtn")}
               </Button>
@@ -169,8 +170,8 @@ export default function PrivacySettingsPage() {
             placeholder="Type 'DELETE MY ACCOUNT'"
           />
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-            <Button variant="outline" size="sm" onClick={() => setIsDeleteOpen(false)}>
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 sm:gap-3 pt-3 border-t border-slate-100">
+            <Button variant="outline" size="sm" onClick={() => setIsDeleteOpen(false)} className="w-full sm:w-auto min-h-[44px]">
               {t("common.cancel")}
             </Button>
             <Button
@@ -179,6 +180,7 @@ export default function PrivacySettingsPage() {
               disabled={deleteConfirmText !== "DELETE MY ACCOUNT"}
               onClick={handlePermanentAccountDeletion}
               isLoading={isDeleting}
+              className="w-full sm:w-auto min-h-[44px]"
             >
               {isRTL ? "مسح نهائي لكافة البيانات" : "Permanently Erase Everything"}
             </Button>
