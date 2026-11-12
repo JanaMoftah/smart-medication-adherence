@@ -1,67 +1,177 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { useCaregiverContext } from "@/lib/caregivers/caregiver-context";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
+import { LabSubNav } from "@/components/layout/lab-subnav";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { Upload, FileText, ArrowLeft, Sparkles, CheckCircle2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  FileText,
+  ArrowLeft,
+  FlaskConical,
+  UploadCloud,
+  FileCheck2,
+  X,
+} from "lucide-react";
 import { processLabReportExtraction } from "@/features/laboratory/actions";
+import type { LabReport } from "@/types";
 
-const SAMPLE_QUEST_REPORT_TEXT = `QUEST DIAGNOSTICS - CLINICAL PATHOLOGY REPORT
-Specimen Collected: 2026-10-14
-Performing Facility: Quest Diagnostics Clinical Laboratories
+const SAMPLE_CLINICAL_TEXT = `Quest Diagnostics — Clinical Chemistry & Endocrine Report
+Patient: Eleanor Vance
+Collection Date: 2026-10-18
 
-Test Name              In Range    Out Of Range    Reference Range    Units
-HEMOGLOBIN A1c                     6.1             4.0 - 5.6          %
-FASTING GLUCOSE        94                          70 - 99            mg/dL
-TOTAL CHOLESTEROL      184                         <200               mg/dL
-HDL CHOLESTEROL        46                          >40                mg/dL
-TRIGLYCERIDES                      162             <150               mg/dL
-SERUM CREATININE       0.9                         0.7 - 1.3          mg/dL
-eGFR                   88                          >60                mL/min/1.73m2
-TSH                    2.1                         0.4 - 4.0          uIU/mL`;
+Hemoglobin A1c: 6.4 % (Reference: 4.0 - 5.6) [HIGH]
+Fasting Glucose: 98 mg/dL (Reference: 70 - 99)
+LDL Cholesterol: 132 mg/dL (Reference: 0 - 99) [HIGH]
+HDL Cholesterol: 54 mg/dL (Reference: 40 - 100)
+Serum Creatinine: 0.92 mg/dL (Reference: 0.60 - 1.20)
+Triglycerides: 145 mg/dL (Reference: 0 - 149)
+TSH: 2.1 uIU/mL (Reference: 0.4 - 4.5)`;
 
 export default function UploadLabReportPage() {
-  const router = useRouter();
   const { profile } = useAuth();
+  const { isCaregiverView } = useCaregiverContext();
+  const { t, isRTL } = useLanguage();
+  const router = useRouter();
+  const fileInputId = useId();
+  const textAreaId = useId();
 
-  const [fileName, setFileName] = useState("Quest_Diagnostics_Panel_October_2026.pdf");
-  const [reportText, setReportText] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [rawText, setRawText] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<string | null>(null);
+  const [ocrProgress, setOcrProgress] = useState<number | null>(null);
+  const [clientEngine, setClientEngine] = useState<LabReport["extractionEngine"]>("NATIVE_FALLBACK");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const engineDisplayName = (engine: LabReport["extractionEngine"] | undefined) => {
+    if (engine === "CLIENT_OCR") return isRTL ? "التعرف الضوئي المحلي" : "Local Image OCR";
+    return isRTL ? "مستخرج النصوص السريري" : "Clinical Text Extractor";
+  };
 
   const handleLoadSample = () => {
-    setFileName("Quest_Diagnostics_Quarterly_Panel.pdf");
-    setReportText(SAMPLE_QUEST_REPORT_TEXT);
+    setSelectedFile(null);
+    setOcrStatus(null);
+    setOcrProgress(null);
+    setClientEngine("NATIVE_FALLBACK");
+    setRawText(SAMPLE_CLINICAL_TEXT);
+    setError(null);
+  };
+
+  const processSelectedFile = async (file: File) => {
+    setError(null);
+
+    if (file.size > 10 * 1024 * 1024) {
+      setError(isRTL ? "يتجاوز الملف الحد الأقصى (10 ميجابايت)." : "File exceeds 10 MB maximum limit.");
+      return;
+    }
+
+    setSelectedFile(file);
+
+    if (file.type.startsWith("image/")) {
+      setOcrStatus(isRTL ? "جارٍ قراءة النص من صورة التقرير..." : "Extracting text from uploaded lab image...");
+      setOcrProgress(25);
+      try {
+        const Tesseract = await import("tesseract.js");
+        setOcrProgress(60);
+        const out = await Tesseract.recognize(file, "eng");
+        setOcrProgress(100);
+        const text = out?.data?.text?.trim() || "";
+        if (text) {
+          setRawText(text);
+          setClientEngine("CLIENT_OCR");
+          setOcrStatus(
+            isRTL
+              ? `تم استخلاص ${text.split(/\r?\n/).length} سطراً من الصورة.`
+              : `Extracted ${text.split(/\r?\n/).length} lines from image.`
+          );
+        } else {
+          setOcrStatus(
+            isRTL
+              ? "تم تحميل الصورة — النص الظاهر محدود، يمكنك لصق القيم يدوياً أدناه."
+              : "Image loaded — minimal text detected; you can paste report notes below."
+          );
+        }
+      } catch {
+        setOcrStatus(
+          isRTL
+            ? "تعذرت القراءة التلقائية لهذه الصورة؛ يمكنك لصق نص التقرير يدوياً أدناه."
+            : "Local OCR unavailable for this photo; paste report notes below if needed."
+        );
+      } finally {
+        setTimeout(() => setOcrProgress(null), 800);
+      }
+    } else if (file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt")) {
+      const text = await file.text();
+      setRawText(text);
+      setOcrStatus(isRTL ? "تم تحميل الملف النصي." : "Plain text file loaded.");
+    } else {
+      setOcrStatus(
+        isRTL
+          ? "ملف PDF جاهز — سيتم استخلاص البيانات عند الإرسال للمراجعة."
+          : "PDF ready — biomarker extraction runs upon submission for your review."
+      );
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processSelectedFile(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const dropped = e.dataTransfer.files?.[0];
+    if (dropped) {
+      await processSelectedFile(dropped);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!profile?.uid) {
-      setError("User session missing. Please sign in.");
+    if (!selectedFile && !rawText.trim()) {
+      setError(
+        isRTL
+          ? "يرجى رفع ملف التقرير أو لصق النص الطبي أولاً."
+          : "Upload a PDF/image laboratory document or paste report text before submitting."
+      );
       return;
     }
-
-    if (!reportText.trim()) {
-      setError("Please paste or upload document text to extract biomarkers.");
-      return;
-    }
+    if (!profile?.uid || isCaregiverView) return;
 
     setIsProcessing(true);
     try {
       const reportId = `rep_${Date.now()}`;
-      await processLabReportExtraction(profile.uid, reportId, reportText);
+      await processLabReportExtraction(profile.uid, reportId, rawText, {
+        file: selectedFile,
+        fileName: selectedFile?.name || `Pasted_Lab_Report_${reportId}.txt`,
+        mimeType: selectedFile?.type || "text/plain",
+        fileSize: selectedFile?.size ?? rawText.length,
+        clientEngine,
+      });
+
       router.push(`/lab-reports/${reportId}`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Document extraction failed.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : isRTL
+          ? "فشل استخلاص بيانات التقرير."
+          : "Extraction pipeline failed.";
       setError(msg);
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -69,99 +179,200 @@ export default function UploadLabReportPage() {
   return (
     <DashboardLayout>
       <div className="max-w-3xl mx-auto space-y-6 w-full min-w-0">
-        <Link
-          href="/lab-reports"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-        >
-          <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Lab Reports
-        </Link>
+        <div className="space-y-2 pb-2 border-b border-hairline">
+          <Link
+            href="/lab-reports"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-label-secondary hover:text-label-primary min-h-[24px] py-1"
+          >
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+            <span>{isRTL ? "العودة إلى التقارير المخبرية" : "Back to Lab Reports"}</span>
+          </Link>
+          <h1 className="text-xl sm:text-2xl font-semibold text-label-primary tracking-tight">
+            {t("labReports.uploadButton")}
+          </h1>
+          <p className="text-xs sm:text-sm text-label-secondary">
+            {isRTL
+              ? "استيراد ملفات المختبر بصيغة PDF أو صور لمراجعتها وتأكيدها بشرياً قبل الحفظ."
+              : "Import laboratory PDFs or images for human-verified biomarker extraction."}
+          </p>
+        </div>
+
+        <LabSubNav />
+
+        {isCaregiverView && (
+          <Alert variant="warning" title={isRTL ? "للقراءة فقط" : "Caregiver Read-Only Mode"}>
+            {isRTL
+              ? "رفع التقارير الجديدة متاح لصاحب الحساب فقط."
+              : "Uploading laboratory documents is restricted to the patient account owner."}
+          </Alert>
+        )}
 
         <Card>
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <CardTitle className="flex items-center gap-2">
-              <Upload className="w-5 h-5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
-              Upload Diagnostic Laboratory Report
+          <CardHeader className="border-b border-hairline">
+            <CardTitle as="h2" className="flex items-center gap-2 text-lg font-bold">
+              <FlaskConical className="w-5 h-5 text-accent-primary" aria-hidden="true" />
+              <span>
+                {isRTL ? "استيراد وتحليل التقرير المخبري" : "Import & Analyze Laboratory Report"}
+              </span>
             </CardTitle>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              PDF or image text extraction with optical recognition and human verification
-            </p>
           </CardHeader>
 
           <CardContent className="pt-6 space-y-6">
+            <Alert variant="info" title={isRTL ? "مراجعة بشرية قبل الاعتماد السريري" : "Human-in-the-Loop Clinical Verification"}>
+              {t("labReports.reviewNotice")}
+            </Alert>
+
             {error && <Alert variant="danger">{error}</Alert>}
 
-            {/* Quick Demo Sample Helper */}
-            <div className="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-teal-900 dark:text-teal-200">
-              <div className="min-w-0">
-                <span className="font-bold block mb-0.5 flex items-center gap-1.5 text-teal-800 dark:text-teal-300">
-                  <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0" /> Instant Demonstration Sample
-                </span>
-                <span className="leading-relaxed block">Load a realistic Quest Diagnostics panel (HbA1c, Glucose, Lipid, Renal) to test extraction.</span>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleLoadSample}
-                className="bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 border-teal-300 dark:border-teal-700 text-xs flex-shrink-0 w-full sm:w-auto min-h-[44px]"
-              >
-                Load Sample Panel
-              </Button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Document Filename
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Drag-and-drop File Dropzone */}
+              <div className="space-y-2">
+                <label htmlFor={fileInputId} className="text-xs font-bold uppercase tracking-wider text-label-secondary block">
+                  {isRTL
+                    ? "1. رفع ملف التقرير (PDF, PNG, JPG, WEBP, TXT — بحد أقصى 10 MB)"
+                    : "1. Upload Lab Document (PDF, PNG, JPG, WEBP, TXT — Max 10 MB)"}
                 </label>
-                <input
-                  type="text"
-                  value={fileName}
-                  onChange={(e) => setFileName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 shadow-apple focus:border-teal-600 focus:outline-none min-h-[44px]"
-                  required
-                />
-              </div>
 
-              {/* Document Text / PDF Layer Ingest Box */}
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                    Document Text or OCR Text Layer
+                {selectedFile ? (
+                  <div className="p-4 rounded-lg border border-accent-primary/40 bg-accent-tint flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <FileCheck2 className="w-6 h-6 text-accent-primary flex-shrink-0" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-label-primary truncate">
+                          {selectedFile.name}
+                        </p>
+                        <p className="text-xs text-label-secondary tabular-numbers">
+                          <bdi dir="ltr">{(selectedFile.size / 1024).toFixed(1)} KB</bdi> &bull;{" "}
+                          {selectedFile.type || "document"}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedFile(null);
+                        setOcrStatus(null);
+                        setOcrProgress(null);
+                      }}
+                      className="p-2 rounded-md text-label-secondary hover:text-clinical-danger hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+                      aria-label={isRTL ? "إزالة الملف المحدد" : "Remove selected file"}
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor={fileInputId}
+                    onDragEnter={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                    }}
+                    onDrop={handleDrop}
+                    className={`cursor-pointer flex flex-col items-center justify-center p-6 sm:p-8 border-2 border-dashed rounded-lg transition-colors text-center ${
+                      isDragging
+                        ? "border-accent-primary bg-accent-tint"
+                        : "border-control bg-surface-elevated/50 hover:border-accent-primary"
+                    }`}
+                  >
+                    <UploadCloud className="w-8 h-8 text-accent-primary mb-2" aria-hidden="true" />
+                    <span className="text-sm font-semibold text-label-primary">
+                      {isRTL
+                        ? "اسحب التقرير وأفلته هنا أو انقر لاختيار ملف"
+                        : "Drag and drop a report here, or click to browse"}
+                    </span>
+                    <span className="text-xs text-label-secondary mt-1">
+                      {isRTL
+                        ? "يدعم ملفات PDF وصور التحاليل الممسوحة ضوئياً والملفات النصية"
+                        : "Supports text-layer PDFs, scanned lab photos, and plain text files"}
+                    </span>
+                    <input
+                      id={fileInputId}
+                      type="file"
+                      accept=".pdf,.txt,image/png,image/jpeg,image/webp"
+                      onChange={handleFileChange}
+                      className="sr-only"
+                    />
                   </label>
-                  <span className="text-xs text-slate-400">PDF text or raw lab text</span>
+                )}
+
+                {ocrProgress !== null && (
+                  <div
+                    role="progressbar"
+                    aria-valuenow={ocrProgress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="w-full h-1.5 rounded-full bg-surface-elevated overflow-hidden"
+                  >
+                    <div
+                      className="h-full bg-accent-primary transition-all duration-300"
+                      style={{ width: `${ocrProgress}%` }}
+                    />
+                  </div>
+                )}
+
+                {ocrStatus && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-accent-primary font-medium">
+                    <Badge variant="info">{engineDisplayName(clientEngine)}</Badge>
+                    <span>{ocrStatus}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Extracted / Pasted Text Editor */}
+              <div className="space-y-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label htmlFor={textAreaId} className="text-xs font-bold uppercase tracking-wider text-label-secondary">
+                    {isRTL ? "2. معاينة نص التقرير أو اللصق اليدوي" : "2. Report Text Preview / Manual Paste"}
+                  </label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleLoadSample}
+                    className="text-xs gap-1.5"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-accent-primary" aria-hidden="true" />
+                    <span>{isRTL ? "تحميل نموذج تقرير سريري" : "Load Sample Clinical Report"}</span>
+                  </Button>
                 </div>
+
                 <textarea
-                  value={reportText}
-                  onChange={(e) => setReportText(e.target.value)}
-                  rows={9}
-                  placeholder="Paste laboratory report text here, or click 'Load Sample Panel' above..."
-                  className="w-full font-mono text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-slate-900 dark:text-slate-100 shadow-apple focus:border-teal-600 focus:outline-none leading-relaxed"
-                  required
+                  id={textAreaId}
+                  value={rawText}
+                  onChange={(e) => setRawText(e.target.value)}
+                  placeholder={
+                    isRTL
+                      ? "اختياري لملفات PDF (يُستخلص تلقائياً) أو الصق نص التقرير هنا..."
+                      : "Optional for PDF files (auto-extracted upon upload) or paste report text directly here..."
+                  }
+                  rows={8}
+                  className="w-full rounded-md border border-control bg-surface-card p-4 text-xs sm:text-sm font-mono text-label-primary placeholder:text-label-tertiary focus:border-accent-primary focus:ring-1 focus:ring-accent-primary focus:outline-none transition-colors"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                <p className="font-bold text-slate-800 dark:text-slate-200 mb-1">Human-in-the-Loop Safeguard</p>
-                <p>
-                  Extracted biomarkers are displayed in candidate review mode first. No lab values will be committed
-                  to your medical chart or trends without your explicit review and confirmation.
-                </p>
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 pt-4 border-t border-hairline">
                 <Link href="/lab-reports" className="w-full sm:w-auto">
-                  <Button type="button" variant="outline" className="w-full sm:w-auto min-h-[44px]">
-                    Cancel
+                  <Button type="button" variant="outline" className="w-full sm:w-auto">
+                    {t("common.cancel")}
                   </Button>
                 </Link>
                 <Button
                   type="submit"
                   variant="primary"
+                  disabled={isCaregiverView}
                   isLoading={isProcessing}
-                  className="gap-2 w-full sm:w-auto min-h-[44px]"
+                  className="gap-2 w-full sm:w-auto"
                 >
-                  <FileText className="w-4 h-4 flex-shrink-0" /> Extract Biomarkers &rarr;
+                  <FileText className="w-4 h-4" aria-hidden="true" />
+                  <span>{isRTL ? "استخلاص المؤشرات والمراجعة" : "Extract Biomarkers & Review"}</span>
                 </Button>
               </div>
             </form>

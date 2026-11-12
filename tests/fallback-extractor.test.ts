@@ -44,7 +44,30 @@ TSH                    2.1                         0.4 - 4.0          uIU/mL
     const trig = result.candidates.find((c) => c.canonicalName === "Triglycerides");
     expect(trig).toBeDefined();
     expect(trig?.numericValue).toBe(162.0);
+    expect(trig?.referenceLow).toBeNull();
+    expect(trig?.referenceHigh).toBe(150);
     expect(trig?.isOutOfRange).toBe(true);
+
+    const hdl = result.candidates.find((c) => c.canonicalName === "HDL Cholesterol");
+    expect(hdl?.referenceLow).toBe(40);
+    expect(hdl?.referenceHigh).toBeNull();
+    expect(hdl?.isOutOfRange).toBe(false);
+  });
+
+  test("Leaves collectionDate undefined when missing and parses one-sided inequality limits", () => {
+    const partialText = `
+GENERAL HOSPITAL PATHOLOGY
+LDL Cholesterol: 132 mg/dL (Ref < 100)
+Serum Creatinine: 1.0 mg/dL (Ref >= 0.7)
+`;
+    const res = parseLabTextFallback(partialText, "rep_partial");
+    expect(res.detectedFacility).toBe("General Hospital Pathology");
+    expect(res.collectionDate).toBeUndefined();
+
+    const ldl = res.candidates.find((c) => c.canonicalName === "LDL Cholesterol");
+    expect(ldl?.referenceLow).toBeNull();
+    expect(ldl?.referenceHigh).toBe(100);
+    expect(ldl?.isOutOfRange).toBe(true);
   });
 
   test("Gracefully handles empty or unparseable input", () => {

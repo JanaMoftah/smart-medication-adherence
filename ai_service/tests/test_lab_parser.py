@@ -43,6 +43,33 @@ def test_parse_lab_text_extracts_expected_candidates():
     assert glucose.unit == "mg/dL"
     assert glucose.isOutOfRange is False
 
+    # Check HDL vs Total Cholesterol distinct identification + inequality bounds
+    hdl = next(c for c in result.candidates if c.canonicalName == "HDL Cholesterol")
+    assert hdl.numericValue == 48.0
+    assert hdl.referenceLow == 40.0
+    assert hdl.referenceHigh is None
+    assert hdl.isOutOfRange is False
+
+    trig = next(c for c in result.candidates if c.canonicalName == "Triglycerides")
+    assert trig.numericValue == 168.0
+    assert trig.referenceLow is None
+    assert trig.referenceHigh == 150.0
+    assert trig.isOutOfRange is True
+
+def test_general_hospital_inequalities_and_missing_date_returns_none():
+    partial_report = """
+    GENERAL HOSPITAL PATHOLOGY
+    LDL Cholesterol: 132 mg/dL (< 100)
+    Serum Creatinine: 0.9 mg/dL (0.7 - 1.3)
+    """
+    result = parse_lab_text(partial_report, report_id="rep_partial")
+    assert result.detectedFacility == "General Hospital Pathology"
+    assert result.collectionDate is None
+    ldl = next(c for c in result.candidates if c.canonicalName == "LDL Cholesterol")
+    assert ldl.referenceLow is None
+    assert ldl.referenceHigh == 100.0
+    assert ldl.isOutOfRange is True
+
 def test_empty_text_returns_safe_zero_candidates():
     result = parse_lab_text("", report_id="empty_test")
     assert result.success is False

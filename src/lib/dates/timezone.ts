@@ -93,10 +93,11 @@ export function generateDailySlots(
         for (const timeStr of sched.doseTimes) {
           const slotId = `${med.id}_${sched.id}_${targetDateStr}_${timeStr.replace(":", "")}`;
           
-          // Match against existing dose logs
+          // Match against existing dose logs (scoped by scheduleId when present)
           const matchingLog = doseLogs.find(
             (log) =>
               log.medicationId === med.id &&
+              (!log.scheduleId || log.scheduleId === sched.id) &&
               log.scheduledDate === targetDateStr &&
               (log.scheduledTime.includes(timeStr) || log.scheduledTime === timeStr)
           );

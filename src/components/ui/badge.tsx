@@ -4,34 +4,41 @@ import { twMerge } from "tailwind-merge";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: "default" | "success" | "warning" | "danger" | "info" | "outline";
+  icon?: React.ReactNode;
 }
 
 export function Badge({
   className,
   variant = "default",
+  icon,
   children,
   ...props
 }: BadgeProps) {
   const variantStyles = {
-    default: "bg-slate-100 text-slate-800 border-slate-200",
-    success: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    warning: "bg-amber-100 text-amber-800 border-amber-200",
-    danger: "bg-rose-100 text-rose-800 border-rose-200",
-    info: "bg-blue-100 text-blue-800 border-blue-200",
-    outline: "bg-transparent text-slate-700 border-slate-300",
+    default: "bg-surface-elevated text-label-secondary border-hairline",
+    success: "bg-clinical-success-subtle text-clinical-success-text border-clinical-success-border",
+    warning: "bg-clinical-warning-subtle text-clinical-warning-text border-clinical-warning-border",
+    danger: "bg-clinical-danger-subtle text-clinical-danger-text border-clinical-danger-border",
+    info: "bg-clinical-info-subtle text-clinical-info-text border-clinical-info-border",
+    outline: "bg-transparent text-label-primary border-control",
   };
 
   return (
     <span
       className={twMerge(
         clsx(
-          "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider",
+          "inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-0.5 text-xs font-semibold tracking-wide",
           variantStyles[variant],
           className
         )
       )}
       {...props}
     >
+      {icon && (
+        <span className="flex-shrink-0" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       {children}
     </span>
   );

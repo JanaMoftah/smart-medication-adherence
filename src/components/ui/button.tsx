@@ -17,47 +17,50 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       isLoading = false,
       disabled,
       children,
+      type = "button",
       ...props
     },
     ref
   ) => {
-    // Apple HIG: Minimum 44x44pt hit region, smooth continuous radius, tactile press state
     const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-xl transition-all duration-150 ease-out select-none active:scale-[0.98] active:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 disabled:active:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+      "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 ease-out select-none whitespace-nowrap active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/75 dark:focus-visible:ring-slate-200 focus-visible:ring-offset-2";
 
     const sizeStyles = {
-      sm: "px-3.5 py-2 text-sm min-h-[44px] min-w-[44px]",
-      md: "px-4.5 py-2.5 text-sm md:text-base min-h-[44px] min-w-[44px]",
-      lg: "px-6 py-3 text-base md:text-lg min-h-[48px] min-w-[48px]",
+      sm: "h-8 px-2.5 text-xs gap-1.5 rounded-md",
+      md: "h-9 px-3.5 text-[13px] gap-1.5 rounded-lg",
+      lg: "h-10 px-5 text-sm gap-2 rounded-lg",
     };
 
+    // High-contrast Obsidian / Ivory button hierarchy across Daylight, Warm, Dark
     const variantStyles = {
       primary:
-        "bg-teal-700 hover:bg-teal-800 text-white shadow-apple font-semibold dark:bg-teal-600 dark:hover:bg-teal-500",
+        "bg-accent-primary hover:bg-accent-primary-hover text-accent-on-primary shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.14)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.45)] border border-accent-primary",
       secondary:
-        "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700",
+        "bg-surface-elevated text-label-primary hover:bg-surface-elevated/80 border border-hairline",
       outline:
-        "border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-apple",
+        "border border-hairline bg-surface-card text-label-primary hover:bg-surface-elevated hover:border-control/40 shadow-subtle",
       danger:
-        "bg-rose-600 hover:bg-rose-700 text-white shadow-apple font-semibold",
+        "bg-red-700 hover:bg-red-800 text-white shadow-subtle border border-red-700 dark:bg-red-600 dark:hover:bg-red-500 dark:border-red-500",
       ghost:
-        "bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white",
+        "bg-transparent text-label-secondary hover:bg-surface-elevated hover:text-label-primary",
       success:
-        "bg-emerald-600 hover:bg-emerald-700 text-white shadow-apple font-semibold",
+        "bg-emerald-700 hover:bg-emerald-800 text-white shadow-subtle border border-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:border-emerald-500",
       warning:
-        "bg-amber-600 hover:bg-amber-700 text-white shadow-apple font-semibold",
+        "bg-amber-700 hover:bg-amber-800 text-white shadow-subtle border border-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 dark:border-amber-500",
     };
 
     return (
       <button
         ref={ref}
+        type={type}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={twMerge(clsx(baseStyles, sizeStyles[size], variantStyles[variant], className))}
         {...props}
       >
         {isLoading && (
           <svg
-            className="animate-spin -ml-1 mr-2.5 h-4 w-4 text-current"
+            className="animate-spin motion-reduce:animate-none h-4 w-4 text-current flex-shrink-0"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

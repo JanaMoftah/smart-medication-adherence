@@ -13,20 +13,16 @@ export function Card({
   ...props
 }: CardProps) {
   const variantStyles = {
-    default:
-      "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-apple-card",
-    muted:
-      "bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800/80",
-    highlight:
-      "bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 shadow-apple-card",
-    bordered:
-      "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-sm",
+    default: "bg-surface-card border border-hairline shadow-card",
+    muted: "bg-surface-subtle border border-hairline",
+    highlight: "bg-accent-tint/70 border border-accent-border shadow-card",
+    bordered: "bg-surface-card border border-control shadow-subtle",
   };
 
   return (
     <div
       className={twMerge(
-        clsx("rounded-2xl p-4 sm:p-6 transition-all duration-200", variantStyles[variant], className)
+        clsx("rounded-lg p-4 sm:p-5 md:p-6 transition-colors duration-150", variantStyles[variant], className)
       )}
       {...props}
     >
@@ -47,20 +43,25 @@ export function CardHeader({
   );
 }
 
+export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+  as?: "h1" | "h2" | "h3" | "h4" | "div";
+}
+
 export function CardTitle({
+  as: Component = "h3",
   className,
   children,
   ...props
-}: React.HTMLAttributes<HTMLHeadingElement>) {
+}: CardTitleProps) {
   return (
-    <h3
+    <Component
       className={twMerge(
-        clsx("text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100", className)
+        clsx("text-[15px] font-semibold tracking-tight text-label-primary", className)
       )}
       {...props}
     >
       {children}
-    </h3>
+    </Component>
   );
 }
 
@@ -71,7 +72,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={twMerge(clsx("text-sm text-slate-600 dark:text-slate-400 leading-relaxed", className))}
+      className={twMerge(clsx("text-xs sm:text-sm text-label-secondary leading-relaxed", className))}
       {...props}
     >
       {children}
@@ -99,7 +100,7 @@ export function CardFooter({
   return (
     <div
       className={twMerge(
-        clsx("mt-5 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4", className)
+        clsx("mt-5 flex items-center justify-between border-t border-hairline pt-4", className)
       )}
       {...props}
     >

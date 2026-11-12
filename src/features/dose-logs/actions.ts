@@ -8,14 +8,17 @@ import {
   doc,
   getDocs,
   setDoc,
+  deleteDoc,
   query,
   orderBy,
   limit,
+  startAfter,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { DoseLog } from "@/types";
 import { LogDoseInput } from "@/lib/validation/schemas";
+import { recordAuditEvent } from "@/lib/audit/logger";
 
 // Initial synthetic historical adherence logs for demo persona Eleanor Vance
 const INITIAL_DEMO_DOSE_LOGS: DoseLog[] = [
@@ -99,9 +102,50 @@ export async function getDoseLogs(userId: string, maxLogs: number = 50): Promise
   }
 }
 
+export async function getDoseLogsPage(
+  userId: string,
+  pageSize: number = 25,
+  cursorDoc?: unknown
+): Promise<{ logs: DoseLog[]; lastDoc: unknown | null; hasMore: boolean }> {
+  if (userId.startsWith("demo_")) {
+    const all = getDemoLogs().filter(
+      (l) => l.userId === userId || userId === "demo_caregiver_sarah"
+    );
+    const offset = typeof cursorDoc === "number" ? cursorDoc : 0;
+    const slice = all.slice(offset, offset + pageSize);
+    const nextOffset = offset + slice.length;
+    return {
+      logs: slice,
+      lastDoc: nextOffset < all.length ? nextOffset : null,
+      hasMore: nextOffset < all.length,
+    };
+  }
+
+  try {
+    const colRef = collection(db, "users", userId, "doseLogs");
+    const q = cursorDoc
+      ? query(colRef, orderBy("scheduledDate", "desc"), startAfter(cursorDoc), limit(pageSize + 1))
+      : query(colRef, orderBy("scheduledDate", "desc"), limit(pageSize + 1));
+    const snap = await getDocs(q);
+    const hasMore = snap.docs.length > pageSize;
+    const docs = hasMore ? snap.docs.slice(0, pageSize) : snap.docs;
+    return {
+      logs: docs.map((d: any) => ({ id: d.id, ...(d.data() as Omit<DoseLog, "id">) })),
+      lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+      hasMore,
+    };
+  } catch (err) {
+    console.error("Error fetching paginated dose logs:", err);
+    return { logs: [], lastDoc: null, hasMore: false };
+  }
+}
+
 export async function logDose(userId: string, input: LogDoseInput): Promise<{ doseLogId: string }> {
   // Deterministic Idempotency Key
-  const logKey = `log_${userId}_${input.medicationId}_${input.scheduledDate}_${input.scheduledTime.replace(/[^a-zA-Z0-9]/g, "")}`;
+  const timeKey = input.scheduledTime.replace(/[^a-zA-Z0-9]/g, "");
+  const logKey = `log_${userId}_${input.medicationId}_${input.scheduledDate}_${timeKey}`;
+  const eventKey = `dose_${userId}_${input.medicationId}_${input.scheduledDate}_${timeKey}`;
+  const nowIso = new Date().toISOString();
 
   if (userId.startsWith("demo_")) {
     const logs = getDemoLogs();
@@ -115,10 +159,11 @@ export async function logDose(userId: string, input: LogDoseInput): Promise<{ do
       scheduledTime: input.scheduledTime,
       scheduledDate: input.scheduledDate,
       status: input.status,
-      loggedAt: new Date().toISOString(),
-      actualTakenAt: input.actualTakenAt || new Date().toISOString(),
+      loggedAt: nowIso,
+      actualTakenAt: input.actualTakenAt || nowIso,
       skipReason: input.skipReason,
       notes: input.notes,
+      isUserReported: true,
     };
 
     if (existingIndex !== -1) {
@@ -127,24 +172,109 @@ export async function logDose(userId: string, input: LogDoseInput): Promise<{ do
       logs.unshift(newLog);
     }
     saveDemoLogs(logs);
+    await recordAuditEvent({
+      actorUserId: userId,
+      targetPatientId: userId,
+      action: "DOSE_LOGGED",
+      recordType: "DOSE_LOG",
+      recordId: logKey,
+      summary: `Recorded ${input.status} for ${input.medicationName} (${input.scheduledTime} on ${input.scheduledDate}).`,
+    });
     return { doseLogId: logKey };
   }
 
-  // Cloud Firestore Write
+  // Cloud Firestore Write (DoseLog + DoseEvent sync)
   const docRef = doc(db, "users", userId, "doseLogs", logKey);
-  await setDoc(docRef, {
-    userId,
-    medicationId: input.medicationId,
-    scheduleId: input.scheduleId,
-    medicationName: input.medicationName,
-    scheduledTime: input.scheduledTime,
-    scheduledDate: input.scheduledDate,
-    status: input.status,
-    loggedAt: serverTimestamp(),
-    actualTakenAt: input.actualTakenAt || new Date().toISOString(),
-    skipReason: input.skipReason || null,
-    notes: input.notes || null,
+  await setDoc(
+    docRef,
+    {
+      userId,
+      medicationId: input.medicationId,
+      scheduleId: input.scheduleId,
+      medicationName: input.medicationName,
+      scheduledTime: input.scheduledTime,
+      scheduledDate: input.scheduledDate,
+      status: input.status,
+      loggedAt: serverTimestamp(),
+      actualTakenAt: input.actualTakenAt || nowIso,
+      skipReason: input.skipReason || null,
+      notes: input.notes || null,
+      isUserReported: true,
+    },
+    { merge: true }
+  );
+
+  await setDoc(
+    doc(db, "users", userId, "doseEvents", eventKey),
+    {
+      userId,
+      medicationId: input.medicationId,
+      scheduleId: input.scheduleId,
+      medicationName: input.medicationName,
+      scheduledDate: input.scheduledDate,
+      scheduledTime: input.scheduledTime,
+      status: input.status,
+      updatedAt: nowIso,
+    },
+    { merge: true }
+  );
+
+  await recordAuditEvent({
+    actorUserId: userId,
+    targetPatientId: userId,
+    action: "DOSE_LOGGED",
+    recordType: "DOSE_LOG",
+    recordId: logKey,
+    summary: `Recorded ${input.status} for ${input.medicationName} (${input.scheduledTime} on ${input.scheduledDate}).`,
   });
 
   return { doseLogId: logKey };
+}
+
+export async function revertDoseLog(
+  userId: string,
+  input: Pick<LogDoseInput, "medicationId" | "scheduleId" | "medicationName" | "scheduledTime" | "scheduledDate">
+): Promise<void> {
+  const timeKey = input.scheduledTime.replace(/[^a-zA-Z0-9]/g, "");
+  const logKey = `log_${userId}_${input.medicationId}_${input.scheduledDate}_${timeKey}`;
+  const eventKey = `dose_${userId}_${input.medicationId}_${input.scheduledDate}_${timeKey}`;
+  const nowIso = new Date().toISOString();
+
+  if (userId.startsWith("demo_")) {
+    const logs = getDemoLogs().filter((l) => l.id !== logKey);
+    saveDemoLogs(logs);
+    await recordAuditEvent({
+      actorUserId: userId,
+      targetPatientId: userId,
+      action: "DOSE_LOG_REVERTED",
+      recordType: "DOSE_LOG",
+      recordId: logKey,
+      summary: `Reverted dose log for ${input.medicationName} (${input.scheduledTime} on ${input.scheduledDate}).`,
+    });
+    return;
+  }
+
+  await deleteDoc(doc(db, "users", userId, "doseLogs", logKey));
+  await setDoc(
+    doc(db, "users", userId, "doseEvents", eventKey),
+    {
+      userId,
+      medicationId: input.medicationId,
+      scheduleId: input.scheduleId,
+      medicationName: input.medicationName,
+      scheduledDate: input.scheduledDate,
+      scheduledTime: input.scheduledTime,
+      status: "PENDING",
+      updatedAt: nowIso,
+    },
+    { merge: true }
+  );
+  await recordAuditEvent({
+    actorUserId: userId,
+    targetPatientId: userId,
+    action: "DOSE_LOG_REVERTED",
+    recordType: "DOSE_LOG",
+    recordId: logKey,
+    summary: `Reverted dose log for ${input.medicationName} (${input.scheduledTime} on ${input.scheduledDate}).`,
+  });
 }

@@ -44,14 +44,6 @@ const CANONICAL_CATALOG: CanonicalDefinition[] = [
     refHigh: 99.0,
   },
   {
-    canonicalName: "Total Cholesterol",
-    testCode: "2093-3",
-    pattern: /(?:total\s+cholesterol|cholesterol,\s+total|cholesterol)/i,
-    defaultUnit: "mg/dL",
-    refLow: null,
-    refHigh: 200.0,
-  },
-  {
     canonicalName: "HDL Cholesterol",
     testCode: "2085-9",
     pattern: /(?:hdl\s+cholesterol|hdl-c|high\s+density\s+lipoprotein)/i,
@@ -66,6 +58,14 @@ const CANONICAL_CATALOG: CanonicalDefinition[] = [
     defaultUnit: "mg/dL",
     refLow: null,
     refHigh: 100.0,
+  },
+  {
+    canonicalName: "Total Cholesterol",
+    testCode: "2093-3",
+    pattern: /(?:total\s+cholesterol|cholesterol,\s+total|cholesterol)/i,
+    defaultUnit: "mg/dL",
+    refLow: null,
+    refHigh: 200.0,
   },
   {
     canonicalName: "Triglycerides",
@@ -137,7 +137,7 @@ export function parseLabTextFallback(rawText: string, reportId: string): Fallbac
   let count = 1;
 
   const facility = extractFacility(rawText);
-  const collectionDate = extractCollectionDate(rawText) || new Date().toISOString().split("T")[0];
+  const collectionDate = extractCollectionDate(rawText);
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -154,6 +154,8 @@ export function parseLabTextFallback(rawText: string, reportId: string): Fallbac
       const numVal = parseFloat(numMatch[2]);
       if (isNaN(numVal)) continue;
 
+      const afterValue = postMatch.slice(numMatch.index! + numMatch[0].length);
+
       // Extract unit
       let unit = item.defaultUnit;
       const unitMatch = postMatch.match(/\b(mg\/dL|mmol\/L|%|uIU\/mL|mL\/min(?:\/1\.73m2)?|g\/dL|ng\/mL)\b/i);
@@ -161,13 +163,26 @@ export function parseLabTextFallback(rawText: string, reportId: string): Fallbac
         unit = unitMatch[1];
       }
 
-      // Check range
+      // Check range (dashed A-B first, then one-sided inequality <X / <=X / >Y / >=Y)
       let refLow = item.refLow ?? null;
       let refHigh = item.refHigh ?? null;
-      const rangeMatch = postMatch.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);
+      const rangeMatch = afterValue.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);
+      const ineqMatch = !rangeMatch
+        ? afterValue.match(/(<=|<|>=|>)\s*(\d+(?:\.\d+)?)/)
+        : null;
       if (rangeMatch) {
         refLow = parseFloat(rangeMatch[1]);
         refHigh = parseFloat(rangeMatch[2]);
+      } else if (ineqMatch) {
+        const op = ineqMatch[1];
+        const bound = parseFloat(ineqMatch[2]);
+        if (op.startsWith("<")) {
+          refLow = null;
+          refHigh = bound;
+        } else {
+          refLow = bound;
+          refHigh = null;
+        }
       }
 
       let isOut = false;
@@ -180,7 +195,7 @@ export function parseLabTextFallback(rawText: string, reportId: string): Fallbac
         confidence -= 0.1;
         ambiguities.push("Unit inferred from standard catalog");
       }
-      if (!rangeMatch && (refLow !== null || refHigh !== null)) {
+      if (!rangeMatch && !ineqMatch && (refLow !== null || refHigh !== null)) {
         confidence -= 0.05;
         ambiguities.push("Reference range derived from standard catalog");
       }

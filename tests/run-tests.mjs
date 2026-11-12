@@ -321,6 +321,250 @@ test("translateBiomarkerName maps clinical laboratory terms to authentic Arabic"
 });
 
 // -----------------------------------------------------------------------------
+// Suite 5: Medication Catalog, Safety & Cost Comparison Engine
+// -----------------------------------------------------------------------------
+console.log("\nSuite 5: Medication Catalog, Safety & Cost Comparison");
+
+import {
+  lookupByBarcode,
+  extractPackageDraftFromOcr,
+  evaluateMedicationSafety,
+  findMedicineCostAlternatives,
+} from "../src/lib/catalog/medicine-catalog.ts";
+
+test("lookupByBarcode decodes known GTIN/EAN medication barcodes", () => {
+  const glucophage = lookupByBarcode("6221000100011");
+  assert.ok(glucophage);
+  assert.equal(glucophage.brandName, "Glucophage XR");
+  assert.equal(glucophage.activeIngredient, "Metformin");
+  assert.equal(lookupByBarcode("9999999999999"), null);
+});
+
+test("extractPackageDraftFromOcr extracts brand, active ingredient, strength, and form", () => {
+  const draft = extractPackageDraftFromOcr("GLUCOPHAGE XR 500 mg Extended Release Tablets");
+  assert.equal(draft.name, "Glucophage XR");
+  assert.equal(draft.activeIngredient, "Metformin");
+  assert.equal(draft.form, "TABLET");
+});
+
+test("evaluateMedicationSafety catches duplicate ingredient and Warfarin+Aspirin interaction", () => {
+  const activeGlucophage = {
+    ...sampleMed,
+    id: "med_gluco",
+    name: "Glucophage XR",
+    activeIngredient: "Metformin",
+    strength: "500mg",
+  };
+  const dupWarnings = evaluateMedicationSafety(
+    { name: "Cidophage", activeIngredient: "Metformin", strength: "500mg" },
+    [activeGlucophage],
+    "en"
+  );
+  assert.ok(dupWarnings.some((w) => w.type === "DUPLICATE_INGREDIENT" && w.severity === "HIGH"));
+
+  const activeWarfarin = {
+    ...sampleMed,
+    id: "med_warf",
+    name: "Marevan",
+    activeIngredient: "Warfarin",
+    strength: "5mg",
+  };
+  const intWarnings = evaluateMedicationSafety(
+    { name: "Aspirin Protect", activeIngredient: "Aspirin", strength: "100mg" },
+    [activeWarfarin],
+    "en"
+  );
+  assert.ok(intWarnings.some((w) => w.type === "DRUG_INTERACTION" && w.severity === "HIGH"));
+});
+
+test("findMedicineCostAlternatives enforces strength, form, and releaseType compatibility and sorts cheapest first", () => {
+  const xrRes = findMedicineCostAlternatives({
+    name: "Glucophage XR",
+    activeIngredient: "Metformin",
+    strength: "500mg",
+    form: "TABLET",
+    releaseType: "EXTENDED",
+  });
+  assert.equal(xrRes.matchedIngredient, "metformin");
+  assert.equal(xrRes.directOptions.length, 1);
+  assert.equal(xrRes.directOptions[0].brandName, "Glucophage XR");
+  assert.ok(xrRes.otherStrengthOptions.some((o) => o.brandName === "Cidophage"));
+
+  const statinRes = findMedicineCostAlternatives({
+    name: "Lipitor",
+    activeIngredient: "Atorvastatin",
+    strength: "20mg",
+    form: "TABLET",
+    releaseType: "IMMEDIATE",
+  });
+  assert.equal(statinRes.matchedIngredient, "atorvastatin");
+  assert.ok(statinRes.directOptions.length >= 2);
+  assert.ok(statinRes.directOptions[0].pricePerUnit <= statinRes.directOptions[1].pricePerUnit);
+});
+
+// -----------------------------------------------------------------------------
+// Suite 6: Laboratory Unit Normalization & Trend Safety
+// -----------------------------------------------------------------------------
+console.log("\nSuite 6: Laboratory Unit Normalization & Trend Safety");
+
+import {
+  recomputeOutOfRange,
+  convertBiomarkerValue,
+  analyzeBiomarkerTrend,
+} from "../src/lib/laboratory/analytics.ts";
+
+test("recomputeOutOfRange evaluates updated bounds accurately", () => {
+  assert.equal(recomputeOutOfRange(112, 70, 99), true);
+  assert.equal(recomputeOutOfRange(85, 70, 99), false);
+});
+
+test("analyzeBiomarkerTrend converts compatible mmol/L to mg/dL and halts on incompatible units", () => {
+  const conv = convertBiomarkerValue("Fasting Glucose", 5.55, "mmol/L", "mg/dL");
+  assert.ok(conv && Math.round(conv) === 100);
+
+  const compatibleAnalysis = analyzeBiomarkerTrend(
+    [
+      {
+        id: "r1",
+        userId: "u1",
+        reportId: "rep1",
+        testName: "Fasting Glucose",
+        numericValue: 115,
+        unit: "mg/dL",
+        isOutOfRange: true,
+        collectionDate: "2026-08-01",
+        confirmedAt: "2026-08-01T00:00:00Z",
+      },
+      {
+        id: "r2",
+        userId: "u1",
+        reportId: "rep2",
+        testName: "Fasting Glucose",
+        numericValue: 5.0,
+        unit: "mmol/L",
+        isOutOfRange: false,
+        collectionDate: "2026-09-01",
+        confirmedAt: "2026-09-01T00:00:00Z",
+      },
+    ],
+    "Fasting Glucose",
+    "mg/dL"
+  );
+  assert.equal(compatibleAnalysis.hasUnconvertibleUnitConflict, false);
+  assert.equal(compatibleAnalysis.wasNormalizedAcrossUnits, true);
+  assert.equal(compatibleAnalysis.direction, "DECREASING");
+
+  const incompatibleAnalysis = analyzeBiomarkerTrend(
+    [
+      {
+        id: "r3",
+        userId: "u1",
+        reportId: "rep3",
+        testName: "Custom Marker",
+        numericValue: 20,
+        unit: "U/L",
+        isOutOfRange: false,
+        collectionDate: "2026-08-01",
+        confirmedAt: "2026-08-01T00:00:00Z",
+      },
+      {
+        id: "r4",
+        userId: "u1",
+        reportId: "rep4",
+        testName: "Custom Marker",
+        numericValue: 1.5,
+        unit: "mg/dL",
+        isOutOfRange: false,
+        collectionDate: "2026-09-01",
+        confirmedAt: "2026-09-01T00:00:00Z",
+      },
+    ],
+    "Custom Marker"
+  );
+  assert.equal(incompatibleAnalysis.hasUnconvertibleUnitConflict, true);
+  assert.equal(incompatibleAnalysis.direction, "INCOMPATIBLE_UNITS");
+});
+
+// -----------------------------------------------------------------------------
+// Suite 7: Grounded AI Report Assistant
+// -----------------------------------------------------------------------------
+console.log("\nSuite 7: Grounded AI Report Assistant");
+
+import { buildGroundedReportExplanation } from "../src/lib/ai/report-assistant.ts";
+
+test("buildGroundedReportExplanation outputs grounded citations without fabricating bounds", () => {
+  const explanation = buildGroundedReportExplanation(
+    {
+      id: "rep_1",
+      userId: "u1",
+      fileName: "panel.pdf",
+      fileType: "PDF",
+      collectionDate: "2026-09-18",
+      status: "CONFIRMED",
+      uploadedAt: "2026-09-18T00:00:00Z",
+    },
+    [
+      {
+        id: "res_1",
+        userId: "u1",
+        reportId: "rep_1",
+        testName: "Fasting Glucose",
+        numericValue: 112,
+        unit: "mg/dL",
+        referenceLow: 70,
+        referenceHigh: 99,
+        isOutOfRange: true,
+        collectionDate: "2026-09-18",
+        confirmedAt: "2026-09-18T00:00:00Z",
+      },
+    ],
+    "Is glucose high?",
+    "en"
+  );
+
+  assert.equal(explanation.citations.length, 1);
+  assert.equal(explanation.citations[0].valueLabel, "112 mg/dL");
+  assert.ok(explanation.highlights[0].explanation.includes("112 mg/dL"));
+});
+
+import { validateAssistantOutput } from "../src/lib/ai/report-validator.ts";
+import { formatReferenceRange } from "../src/lib/laboratory/format.ts";
+
+test("validateAssistantOutput approves grounded prose and rejects fabricated numbers or unsafe claims", () => {
+  const verified = [
+    {
+      id: "res_1",
+      userId: "u1",
+      reportId: "rep_1",
+      testName: "Fasting Glucose",
+      numericValue: 112,
+      unit: "mg/dL",
+      referenceLow: 70,
+      referenceHigh: 99,
+      isOutOfRange: true,
+      collectionDate: "2026-09-18",
+      verifiedAt: "2026-09-18T00:00:00Z",
+    },
+  ];
+  assert.equal(
+    validateAssistantOutput(
+      "Your Fasting Glucose is 112 mg/dL against a reference limit of 70 to 99 mg/dL. Discuss this with your clinician.",
+      verified
+    ).valid,
+    true
+  );
+  assert.equal(
+    validateAssistantOutput(
+      "Your Fasting Glucose jumped to 180 mg/dL and you should discontinue your tablets.",
+      verified
+    ).valid,
+    false
+  );
+  assert.equal(formatReferenceRange(undefined, 150, "mg/dL"), "< 150 mg/dL");
+  assert.equal(formatReferenceRange(null, undefined), "—");
+});
+
+// -----------------------------------------------------------------------------
 // Summary
 // -----------------------------------------------------------------------------
 console.log("\n====================================================");

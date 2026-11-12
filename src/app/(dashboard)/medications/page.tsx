@@ -4,10 +4,16 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { Modal } from "@/components/ui/modal";
+import { SkeletonList } from "@/components/ui/skeleton";
+import { Alert } from "@/components/ui/alert";
+import { useToast } from "@/components/ui/toast";
 import {
   Pill,
   Plus,
@@ -15,27 +21,38 @@ import {
   Calendar,
   Clock,
   Archive,
-  RefreshCw,
 } from "lucide-react";
 import { Medication, MedicationSchedule } from "@/types";
 import { getMedications, getSchedules, updateMedicationStatus } from "@/features/medications/actions";
+import { useCaregiverContext } from "@/lib/caregivers/caregiver-context";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { translateMedicationName, translateInstruction } from "@/lib/i18n/translations";
 
 export default function MedicationsPage() {
   const { profile } = useAuth();
+  const { activePatientId, isCaregiverView, hasScope, activePatientName } = useCaregiverContext();
   const { t, language, isRTL } = useLanguage();
+  const { showToast } = useToast();
+
   const [medications, setMedications] = useState<Medication[]>([]);
   const [schedules, setSchedules] = useState<MedicationSchedule[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"ALL" | "ACTIVE" | "ARCHIVED">("ACTIVE");
+  const [filterStatus, setFilterStatus] = useState<"ALL" | "ACTIVE" | "PAUSED" | "ARCHIVED">("ACTIVE");
   const [loading, setLoading] = useState(true);
+  const [confirmArchiveMed, setConfirmArchiveMed] = useState<Medication | null>(null);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+
+  const targetUid = activePatientId || profile?.uid || "";
 
   useEffect(() => {
-    if (profile?.uid) {
-      loadData(profile.uid);
+    if (targetUid && (!isCaregiverView || hasScope("VIEW_SCHEDULE"))) {
+      loadData(targetUid);
+    } else {
+      setMedications([]);
+      setSchedules([]);
+      setLoading(false);
     }
-  }, [profile]);
+  }, [targetUid, isCaregiverView, hasScope]);
 
   const loadData = async (uid: string) => {
     setLoading(true);
@@ -51,103 +68,163 @@ export default function MedicationsPage() {
     }
   };
 
-  const handleToggleArchive = async (med: Medication) => {
-    if (!profile?.uid) return;
-    const newStatus = med.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
-    await updateMedicationStatus(profile.uid, med.id, newStatus);
-    await loadData(profile.uid);
+  const handleConfirmToggleArchive = async () => {
+    if (!targetUid || isCaregiverView || !confirmArchiveMed) return;
+    setArchiveBusy(true);
+    try {
+      const newStatus = confirmArchiveMed.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
+      await updateMedicationStatus(targetUid, confirmArchiveMed.id, newStatus);
+      await loadData(targetUid);
+      const medLabel = translateMedicationName(confirmArchiveMed.name, language);
+      showToast({
+        message:
+          newStatus === "ARCHIVED"
+            ? isRTL
+              ? `تمت أرشفة ${medLabel}`
+              : `Archived ${medLabel}.`
+            : isRTL
+            ? `تمت استعادة ${medLabel}`
+            : `Restored ${medLabel} to active prescriptions.`,
+        variant: "success",
+      });
+      setConfirmArchiveMed(null);
+    } finally {
+      setArchiveBusy(false);
+    }
+  };
+
+  const countByStatus = {
+    ACTIVE: medications.filter((m) => m.status === "ACTIVE").length,
+    PAUSED: medications.filter((m) => m.status === "PAUSED").length,
+    ARCHIVED: medications.filter((m) => m.status === "ARCHIVED").length,
+    ALL: medications.length,
   };
 
   const filteredMeds = medications.filter((m) => {
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
-      m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.strength.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter =
-      filterStatus === "ALL" || m.status === filterStatus;
+      m.name.toLowerCase().includes(q) ||
+      m.strength.toLowerCase().includes(q) ||
+      (m.activeIngredient || "").toLowerCase().includes(q);
+    const matchesFilter = filterStatus === "ALL" || m.status === filterStatus;
     return matchesSearch && matchesFilter;
   });
+
+  const formatFrequency = (freq: string) => {
+    if (freq === "DAILY") return isRTL ? "يومياً" : "Daily";
+    if (freq === "SPECIFIC_DAYS") return isRTL ? "أيام محددة" : "Specific days";
+    if (freq === "INTERVAL_DAYS") return isRTL ? "كل عدة أيام" : "Interval";
+    if (freq === "AS_NEEDED") return isRTL ? "عند اللزوم" : "As needed";
+    return freq;
+  };
 
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-6xl mx-auto w-full min-w-0">
         {/* Top Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-hairline">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
+            <h1 className="text-xl sm:text-2xl font-semibold text-label-primary tracking-tight break-words">
               {t("medications.title")}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-label-secondary mt-0.5 leading-relaxed">
               {t("medications.subtitle")}
             </p>
           </div>
 
-          <Link href="/medications/new" className="w-full sm:w-auto">
-            <Button variant="primary" size="md" className="gap-2 shadow-apple font-semibold w-full sm:w-auto min-h-[44px]">
-              <Plus className="w-5 h-5 flex-shrink-0" /> {t("medications.addNew")}
-            </Button>
-          </Link>
+          {!isCaregiverView && (
+            <Link href="/medications/new" className="w-full sm:w-auto">
+              <Button variant="primary" size="md" className="gap-1.5 w-full sm:w-auto">
+                <Plus className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                <span>{t("medications.addNew")}</span>
+              </Button>
+            </Link>
+          )}
         </div>
 
+        {!hasScope("VIEW_SCHEDULE") && isCaregiverView && (
+          <Alert variant="warning" title={isRTL ? "صلاحية محدودة" : "Restricted Access"}>
+            {isRTL
+              ? `ليست لديك صلاحية عرض الأدوية للمريض ${activePatientName}.`
+              : `You do not have VIEW_SCHEDULE permission for ${activePatientName}.`}
+          </Alert>
+        )}
+
         {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-apple">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 rtl:left-auto rtl:right-3.5 top-3.5 text-slate-400" />
-            <input
-              type="text"
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4 bg-surface-card p-3 sm:p-4 rounded-lg border border-hairline shadow-card">
+          <div className="w-full lg:w-80">
+            <Input
+              srOnlyLabel={isRTL ? "البحث في الأدوية" : "Search medications"}
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isRTL ? "البحث بالاسم أو التركيز..." : "Search medication name or strength..."}
-              className="w-full pl-10 rtl:pl-4 rtl:pr-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none min-h-[44px]"
+              placeholder={isRTL ? "البحث بالاسم أو المادة الفعالة أو التركيز..." : "Search medication, ingredient, or strength..."}
+              leadingIcon={<Search className="w-4 h-4" aria-hidden="true" />}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 self-stretch sm:self-auto text-xs">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">{t("common.filter")}:</span>
-            {(["ACTIVE", "ARCHIVED", "ALL"] as const).map((status) => {
-              const label =
-                status === "ACTIVE"
-                  ? (isRTL ? "النشطة" : "Active")
-                  : status === "ARCHIVED"
-                  ? (isRTL ? "المؤرشفة" : "Archived")
-                  : (isRTL ? "الكل" : "All");
+          <div className="flex items-center self-stretch lg:self-auto overflow-x-auto">
+            <TabsList className="w-full sm:w-auto">
+              {(["ACTIVE", "PAUSED", "ARCHIVED", "ALL"] as const).map((status) => {
+                const label =
+                  status === "ACTIVE"
+                    ? isRTL
+                      ? "النشطة"
+                      : "Active"
+                    : status === "PAUSED"
+                    ? isRTL
+                      ? "موقوفة مؤقتاً"
+                      : "Paused"
+                    : status === "ARCHIVED"
+                    ? isRTL
+                      ? "المؤرشفة"
+                      : "Archived"
+                    : isRTL
+                    ? "الكل"
+                    : "All";
 
-              return (
-                <button
-                  key={status}
-                  onClick={() => setFilterStatus(status)}
-                  className={`px-3 py-2 rounded-xl font-medium transition-all active:scale-95 min-h-[38px] ${
-                    filterStatus === status
-                      ? "bg-teal-700 text-white shadow-apple font-semibold dark:bg-teal-600"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+                return (
+                  <TabsTrigger
+                    key={status}
+                    active={filterStatus === status}
+                    onClick={() => setFilterStatus(status)}
+                    count={countByStatus[status]}
+                    className="flex-1 sm:flex-none text-xs"
+                  >
+                    {label}
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
           </div>
         </div>
 
         {/* Medications Grid */}
         {loading ? (
-          <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">{t("common.loading")}</div>
+          <SkeletonList count={6} />
         ) : filteredMeds.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 sm:p-12 text-center space-y-3 shadow-apple-card">
-            <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto">
-              <Pill className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t("medications.noMedsFound")}</h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed px-4">
-              {searchQuery
-                ? (isRTL ? `لم يتم العثور على أدوية مطابقة للبحث "${searchQuery}".` : `No medications match the search "${searchQuery}".`)
-                : t("medications.startAdding")}
-            </p>
-            <Link href="/medications/new" className="inline-block pt-2">
-              <Button variant="primary" size="md">
-                + {t("medications.addNew")}
-              </Button>
-            </Link>
-          </div>
+          <Card>
+            <EmptyState
+              icon={Pill}
+              title={t("medications.noMedsFound")}
+              description={
+                searchQuery
+                  ? isRTL
+                    ? `لم يتم العثور على أدوية مطابقة للبحث "${searchQuery}".`
+                    : `No medications match "${searchQuery}".`
+                  : t("medications.startAdding")
+              }
+              action={
+                !isCaregiverView ? (
+                  <Link href="/medications/new">
+                    <Button variant="primary" size="md" className="">
+                      + {t("medications.addNew")}
+                    </Button>
+                  </Link>
+                ) : undefined
+              }
+            />
+          </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredMeds.map((med) => {
@@ -158,37 +235,67 @@ export default function MedicationsPage() {
               return (
                 <Card
                   key={med.id}
-                  className="flex flex-col justify-between border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-apple p-0 overflow-hidden"
+                  className="flex flex-col justify-between hover:border-control transition-colors p-0 overflow-hidden"
                 >
                   <CardContent className="p-4 sm:p-5 space-y-4">
                     {/* Header Pill */}
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div
-                          className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shadow-apple flex-shrink-0"
-                          style={{ backgroundColor: med.colorTag || "#0f766e" }}
-                        >
-                          <Pill className="w-5 h-5" />
-                        </div>
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span
+                          className="w-1 self-stretch min-h-[36px] rounded-full flex-shrink-0"
+                          style={{ backgroundColor: med.colorTag || "#0f172a" }}
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-tight break-words">
-                            {medDisplayName}
-                          </h3>
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-block mt-0.5">
-                            {med.strength} &bull; {med.form}
-                          </span>
+                          <h2 className="font-semibold text-sm sm:text-[15px] text-label-primary leading-tight break-words">
+                            <Link
+                              href={`/medications/${med.id}`}
+                              className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded-sm inline-flex items-center min-h-[24px]"
+                            >
+                              {medDisplayName}
+                            </Link>
+                          </h2>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className="font-mono text-[11px] font-medium px-1.5 py-0.5 rounded bg-surface-elevated text-label-secondary border border-hairline tabular-numbers">
+                              <bdi dir="ltr">{med.strength}</bdi> &bull; {med.form}
+                            </span>
+                            {med.activeIngredient && (
+                              <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-surface-elevated text-label-secondary border border-hairline">
+                                {med.activeIngredient}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <Badge variant={med.status === "ACTIVE" ? "success" : "default"} className="flex-shrink-0">
-                        {med.status === "ACTIVE" ? (isRTL ? "نشط" : "Active") : (isRTL ? "مؤرشف" : "Archived")}
+                      <Badge
+                        variant={
+                          med.status === "ACTIVE"
+                            ? "success"
+                            : med.status === "PAUSED"
+                            ? "warning"
+                            : "default"
+                        }
+                        className="flex-shrink-0"
+                      >
+                        {med.status === "ACTIVE"
+                          ? isRTL
+                            ? "نشط"
+                            : "Active"
+                          : med.status === "PAUSED"
+                          ? isRTL
+                            ? "موقوف"
+                            : "Paused"
+                          : isRTL
+                          ? "مؤرشف"
+                          : "Archived"}
                       </Badge>
                     </div>
 
                     {/* Prescribed Instructions */}
                     {medInstructions && (
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed break-words">
-                        <span className="font-bold text-slate-900 dark:text-slate-100 block mb-0.5">
+                      <div className="p-3 rounded-md bg-surface-elevated border border-hairline text-xs text-label-secondary leading-relaxed break-words">
+                        <span className="font-bold text-label-primary block mb-0.5">
                           {t("medications.instructions")}:
                         </span>
                         {medInstructions}
@@ -196,52 +303,78 @@ export default function MedicationsPage() {
                     )}
 
                     {/* Schedule times */}
-                    <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3">
-                      <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
-                        <Clock className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
+                    <div className="text-xs text-label-secondary space-y-1 border-t border-hairline pt-3">
+                      <div className="flex items-center gap-1.5 font-semibold text-label-primary">
+                        <Clock className="w-3.5 h-3.5 text-accent-primary flex-shrink-0" aria-hidden="true" />
                         <span>{isRTL ? "مواعيد الجرعات المجدولة:" : "Scheduled Cadence:"}</span>
                       </div>
                       {medSchedules.length > 0 ? (
-                        <div className="pl-5 rtl:pl-0 rtl:pr-5 text-slate-600 dark:text-slate-400 space-y-0.5 break-words">
+                        <div className="ps-5 text-label-secondary space-y-0.5 break-words tabular-numbers">
                           {medSchedules.map((s) => (
                             <div key={s.id}>
-                              {s.frequencyType}: {s.doseTimes.join(", ")} ({s.dosageQuantity})
+                              {formatFrequency(s.frequencyType)}:{" "}
+                              <bdi dir="ltr">{s.doseTimes.join(", ")}</bdi> ({s.dosageQuantity})
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="pl-5 rtl:pl-0 rtl:pr-5 text-slate-400 dark:text-slate-500 italic">
-                          {isRTL ? "لا توجد مواعيد ثابتة (عند اللزوم / PRN)" : "No scheduled times set (As needed / PRN)"}
+                        <p className="ps-5 text-label-tertiary italic">
+                          {isRTL ? "لا توجد مواعيد ثابتة (عند اللزوم / PRN)" : "No fixed times (As needed / PRN)"}
                         </p>
                       )}
                     </div>
 
                     {/* Dates & Doctor info */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-800 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-label-tertiary border-t border-hairline pt-3 tabular-numbers">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3 flex-shrink-0" /> {isRTL ? `بدأ: ${med.startDate}` : `Started: ${med.startDate}`}
+                        <Calendar className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                        <span>{isRTL ? "بدأ:" : "Started:"}</span>
+                        <bdi dir="ltr">{med.startDate}</bdi>
                       </span>
-                      {med.prescribedBy && <span className="truncate max-w-[140px]">{med.prescribedBy}</span>}
+                      {med.prescribedBy && <span className="truncate max-w-[150px]">{med.prescribedBy}</span>}
                     </div>
                   </CardContent>
 
-                  {/* Card Action Footer - Full 44px Touch Targets */}
-                  <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                    <button
-                      onClick={() => handleToggleArchive(med)}
-                      className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium flex items-center gap-1.5 min-h-[44px] min-w-[44px]"
-                    >
-                      <Archive className="w-3.5 h-3.5" />
-                      {med.status === "ACTIVE"
-                        ? (isRTL ? "أرشفة" : "Archive")
-                        : (isRTL ? "استعادة" : "Unarchive")}
-                    </button>
-                    <Link
-                      href={`/medications/new?edit=${med.id}`}
-                      className="text-teal-700 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 font-semibold min-h-[44px] flex items-center"
-                    >
-                      {isRTL ? "تعديل التفاصيل ←" : "Edit Details →"}
-                    </Link>
+                  {/* Card Action Footer */}
+                  <div className="px-4 py-2 bg-surface-elevated border-t border-hairline flex items-center justify-between gap-2 text-xs">
+                    {!isCaregiverView ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmArchiveMed(med)}
+                        className="text-label-secondary hover:text-label-primary font-semibold inline-flex items-center gap-1.5 min-h-[24px] px-2 rounded-md hover:bg-surface-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+                      >
+                        <Archive className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {med.status === "ACTIVE"
+                            ? isRTL
+                              ? "أرشفة"
+                              : "Archive"
+                            : isRTL
+                            ? "استعادة"
+                            : "Restore"}
+                        </span>
+                      </button>
+                    ) : (
+                      <span className="text-xs text-label-tertiary px-1">
+                        {isRTL ? "للقراءة فقط" : "Read-only"}
+                      </span>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/medications/${med.id}`}
+                        className="text-label-primary hover:text-accent-primary font-semibold min-h-[24px] px-2.5 inline-flex items-center rounded-md hover:bg-surface-card transition-colors"
+                      >
+                        {isRTL ? "التفاصيل" : "Details"}
+                      </Link>
+                      {!isCaregiverView && (
+                        <Link
+                          href={`/medications/new?edit=${med.id}`}
+                          className="text-accent-primary hover:underline font-semibold min-h-[24px] px-2.5 inline-flex items-center rounded-md hover:bg-surface-card transition-colors"
+                        >
+                          {t("common.edit")}
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </Card>
               );
@@ -249,6 +382,60 @@ export default function MedicationsPage() {
           </div>
         )}
       </div>
+
+      {/* Archive / Restore Confirmation Modal */}
+      <Modal
+        isOpen={!!confirmArchiveMed}
+        onClose={() => !archiveBusy && setConfirmArchiveMed(null)}
+        size="sm"
+        title={
+          confirmArchiveMed?.status === "ACTIVE"
+            ? isRTL
+              ? "تأكيد أرشفة الدواء"
+              : "Archive Prescription?"
+            : isRTL
+            ? "استعادة الدواء إلى النشطة"
+            : "Restore Prescription?"
+        }
+        description={
+          confirmArchiveMed
+            ? confirmArchiveMed.status === "ACTIVE"
+              ? isRTL
+                ? `ستنتقل وصفة ${translateMedicationName(confirmArchiveMed.name, language)} إلى المؤرشفة وتتوقف التذكيرات اليومية لها.`
+                : `Moving ${confirmArchiveMed.name} to Archive stops daily dose reminders. You can restore it anytime.`
+              : isRTL
+              ? `ستعود وصفة ${translateMedicationName(confirmArchiveMed.name, language)} إلى القائمة النشطة.`
+              : `Restoring ${confirmArchiveMed.name} reactivates it in your active medication list.`
+            : undefined
+        }
+      >
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={archiveBusy}
+            onClick={() => setConfirmArchiveMed(null)}
+            className=" w-full sm:w-auto"
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant={confirmArchiveMed?.status === "ACTIVE" ? "warning" : "primary"}
+            size="sm"
+            isLoading={archiveBusy}
+            onClick={handleConfirmToggleArchive}
+            className=" w-full sm:w-auto"
+          >
+            {confirmArchiveMed?.status === "ACTIVE"
+              ? isRTL
+                ? "نعم، أرشفة"
+                : "Archive Prescription"
+              : isRTL
+              ? "استعادة الدواء"
+              : "Restore Prescription"}
+          </Button>
+        </div>
+      </Modal>
     </DashboardLayout>
   );
 }

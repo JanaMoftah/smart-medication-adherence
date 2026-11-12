@@ -50,14 +50,6 @@ CANONICAL_CATALOG = [
         "refHigh": 99.0
     },
     {
-        "canonicalName": "Total Cholesterol",
-        "testCode": "2093-3",
-        "pattern": r"(?:total\s+cholesterol|cholesterol,\s+total|cholesterol)",
-        "defaultUnit": "mg/dL",
-        "refLow": None,
-        "refHigh": 200.0
-    },
-    {
         "canonicalName": "HDL Cholesterol",
         "testCode": "2085-9",
         "pattern": r"(?:hdl\s+cholesterol|hdl-c|high\s+density\s+lipoprotein)",
@@ -72,6 +64,14 @@ CANONICAL_CATALOG = [
         "defaultUnit": "mg/dL",
         "refLow": None,
         "refHigh": 100.0
+    },
+    {
+        "canonicalName": "Total Cholesterol",
+        "testCode": "2093-3",
+        "pattern": r"(?:total\s+cholesterol|cholesterol,\s+total|cholesterol)",
+        "defaultUnit": "mg/dL",
+        "refLow": None,
+        "refHigh": 200.0
     },
     {
         "canonicalName": "Triglycerides",
@@ -135,6 +135,8 @@ def extract_facility(text: str) -> Optional[str]:
         return "LabCorp"
     if "mayo clinic" in lower:
         return "Mayo Clinic Laboratories"
+    if "general hospital" in lower:
+        return "General Hospital Pathology"
     return None
 
 def parse_lab_text(raw_text: str, report_id: str = "doc_test") -> ExtractionResult:
@@ -174,14 +176,29 @@ def parse_lab_text(raw_text: str, report_id: str = "doc_test") -> ExtractionResu
             if unit_match:
                 unit = unit_match.group(1)
 
-            # Reference range heuristics
+            after_value = post_match[val_match.end():]
+
+            # Reference range heuristics: dashed A-B or one-sided inequality (<X, <=X, >Y, >=Y)
             ref_low = item["refLow"]
             ref_high = item["refHigh"]
-            range_match = re.search(r"(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", post_match)
+            range_match = re.search(r"(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", after_value)
+            ineq_match = None if range_match else re.search(r"(<=|<|>=|>)\s*(\d+(?:\.\d+)?)", after_value)
             if range_match:
                 try:
                     ref_low = float(range_match.group(1))
                     ref_high = float(range_match.group(2))
+                except ValueError:
+                    pass
+            elif ineq_match:
+                try:
+                    op, bound_str = ineq_match.groups()
+                    bound = float(bound_str)
+                    if op.startswith("<"):
+                        ref_low = None
+                        ref_high = bound
+                    else:
+                        ref_low = bound
+                        ref_high = None
                 except ValueError:
                     pass
 
@@ -197,7 +214,7 @@ def parse_lab_text(raw_text: str, report_id: str = "doc_test") -> ExtractionResu
             if not unit_match:
                 confidence -= 0.1
                 ambiguities.append("Unit inferred from standard catalog")
-            if not range_match and (ref_low is not None or ref_high is not None):
+            if not range_match and not ineq_match and (ref_low is not None or ref_high is not None):
                 confidence -= 0.05
                 ambiguities.append("Reference range derived from default catalog")
 

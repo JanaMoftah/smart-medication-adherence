@@ -38,7 +38,13 @@ declare module "firebase/auth" {
   export interface Auth {
     currentUser: User | null;
   }
+  export interface Persistence {
+    readonly type: string;
+  }
+  export const browserLocalPersistence: Persistence;
+  export const browserSessionPersistence: Persistence;
   export function getAuth(app?: any): Auth;
+  export function setPersistence(auth: Auth, persistence: Persistence): Promise<void>;
   export function connectAuthEmulator(auth: Auth, url: string, options?: any): void;
   export function onAuthStateChanged(auth: Auth, nextOrObserver: (user: User | null) => void): () => void;
   export function signInWithEmailAndPassword(auth: Auth, email: string, pass: string): Promise<UserCredential>;
@@ -50,6 +56,7 @@ declare module "firebase/auth" {
   }
   export function signInWithPopup(auth: Auth, provider: any): Promise<UserCredential>;
   export function signOut(auth: Auth): Promise<void>;
+  export function deleteUser(user: User): Promise<void>;
   export function sendEmailVerification(user: User): Promise<void>;
   export function sendPasswordResetEmail(auth: Auth, email: string): Promise<void>;
 }
@@ -64,6 +71,7 @@ declare module "firebase/firestore" {
   }
   export interface DocumentSnapshot<T = any> {
     id: string;
+    ref: DocumentReference<T>;
     exists: () => boolean;
     data: () => T | undefined;
   }
@@ -86,6 +94,7 @@ declare module "firebase/firestore" {
   export function where(fieldPath: string, opStr: string, value: any): any;
   export function orderBy(fieldPath: string, directionStr?: "asc" | "desc"): any;
   export function limit(limitNumber: number): any;
+  export function startAfter(...fieldValues: any[]): any;
   export function serverTimestamp(): any;
 }
 
@@ -96,7 +105,9 @@ declare module "firebase/storage" {
   export function getStorage(app?: any): FirebaseStorage;
   export function connectStorageEmulator(storage: FirebaseStorage, host: string, port: number): void;
   export function ref(storage: FirebaseStorage, path?: string): any;
+  export function uploadBytes(ref: any, data: any, metadata?: any): Promise<any>;
   export function uploadBytesResumable(ref: any, data: any, metadata?: any): any;
+  export function deleteObject(ref: any): Promise<void>;
   export function getDownloadURL(ref: any): Promise<string>;
 }
 

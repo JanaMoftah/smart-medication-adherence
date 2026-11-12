@@ -4,8 +4,8 @@
   "description": "AI-assisted medication organization, adherence tracking, and laboratory trend analytics.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0284c7",
+  "background_color": "#F6F7F5",
+  "theme_color": "#0B4F48",
   "orientation": "portrait-primary",
   "icons": [
     {

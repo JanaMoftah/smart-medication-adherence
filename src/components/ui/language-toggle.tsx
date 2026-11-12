@@ -13,38 +13,40 @@ export function LanguageToggle({
   className = "",
   variant = "button",
 }: LanguageToggleProps) {
-  const { language, setLanguage, toggleLanguage } = useLanguage();
-
+  const { language, setLanguage, toggleLanguage, t } = useLanguage();
   const isArabic = language === "ar";
+  const targetLangCode = isArabic ? "en" : "ar";
 
   if (variant === "pill") {
     return (
       <div
-        className={`inline-flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold ${className}`}
+        className={`inline-flex items-center p-0.5 rounded-lg border border-hairline bg-surface-elevated text-xs font-medium ${className}`}
         role="group"
-        aria-label="Language selection"
+        aria-label={t("common.switchLanguage")}
       >
         <button
           type="button"
           onClick={() => setLanguage("en")}
-          className={`px-2.5 py-1 rounded-md transition-all ${
+          className={`h-8 px-3 rounded-md transition-all ${
             !isArabic
-              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-bold"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              ? "bg-surface-card text-label-primary shadow-subtle font-semibold"
+              : "text-label-secondary hover:text-label-primary"
           }`}
           aria-pressed={!isArabic}
+          lang="en"
         >
           English
         </button>
         <button
           type="button"
           onClick={() => setLanguage("ar")}
-          className={`px-2.5 py-1 rounded-md transition-all font-sans ${
+          className={`h-8 px-3 rounded-md transition-all font-sans ${
             isArabic
-              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-bold"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              ? "bg-surface-card text-label-primary shadow-subtle font-semibold"
+              : "text-label-secondary hover:text-label-primary"
           }`}
           aria-pressed={isArabic}
+          lang="ar"
         >
           العربية
         </button>
@@ -52,16 +54,31 @@ export function LanguageToggle({
     );
   }
 
+  if (variant === "compact") {
+    return (
+      <button
+        type="button"
+        onClick={toggleLanguage}
+        className={`inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-md border border-hairline bg-surface-card text-label-primary hover:bg-surface-elevated hover:border-control/40 transition-colors shadow-subtle text-xs font-medium ${className}`}
+        title={isArabic ? "Switch to English" : "التبديل إلى العربية"}
+        aria-label={isArabic ? "Switch to English" : "التبديل إلى العربية"}
+      >
+        <Languages className="w-3.5 h-3.5 text-label-secondary flex-shrink-0" aria-hidden="true" />
+        <span lang={targetLangCode}>{isArabic ? "EN" : "ع"}</span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       onClick={toggleLanguage}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[38px] ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md border border-hairline bg-surface-card text-label-primary hover:bg-surface-elevated hover:border-control/40 transition-colors shadow-subtle text-xs font-medium ${className}`}
       title={isArabic ? "Switch to English" : "التبديل إلى العربية"}
       aria-label={isArabic ? "Switch to English" : "التبديل إلى العربية"}
     >
-      <Languages className="w-4 h-4 text-teal-600 dark:text-teal-400 flex-shrink-0" />
-      <span className="font-semibold">{isArabic ? "English" : "العربية"}</span>
+      <Languages className="w-3.5 h-3.5 text-label-secondary flex-shrink-0" aria-hidden="true" />
+      <span lang={targetLangCode}>{isArabic ? "English" : "العربية"}</span>
     </button>
   );
 }

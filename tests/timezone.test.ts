@@ -110,4 +110,41 @@ describe("Timezone & Schedule Slot Calculations", () => {
     expect(halfMetrics.adherencePercentage).toBe(50);
     expect(halfMetrics.pendingCount).toBe(2);
   });
+
+  test("generateDailySlots scopes dose log status strictly by scheduleId when present", () => {
+    const schedA: MedicationSchedule = {
+      id: "sched_morning",
+      userId: "user_1",
+      medicationId: "med_1",
+      frequencyType: "DAILY",
+      doseTimes: ["08:00"],
+      dosageQuantity: "1 tablet",
+      timeZone: "UTC",
+      active: true,
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-01T00:00:00Z",
+    };
+    const schedB: MedicationSchedule = {
+      ...schedA,
+      id: "sched_secondary",
+    };
+    const logs: DoseLog[] = [
+      {
+        id: "log_a",
+        userId: "user_1",
+        medicationId: "med_1",
+        scheduleId: "sched_morning",
+        medicationName: "Metformin",
+        scheduledTime: "08:00",
+        scheduledDate: "2026-05-15",
+        status: "TAKEN",
+        loggedAt: "2026-05-15T08:02:00Z",
+      },
+    ];
+
+    const slots = generateDailySlots([sampleMed], [schedA, schedB], "2026-05-15", logs);
+    expect(slots.length).toBe(2);
+    expect(slots.find((s) => s.scheduleId === "sched_morning")?.status).toBe("TAKEN");
+    expect(slots.find((s) => s.scheduleId === "sched_secondary")?.status).toBeUndefined();
+  });
 });

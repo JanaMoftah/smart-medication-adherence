@@ -1,94 +1,325 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { useCaregiverContext } from "@/lib/caregivers/caregiver-context";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { HeartPulse, CheckCircle2 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { SkeletonCard } from "@/components/ui/skeleton";
+import {
+  ShieldCheck,
+  UserCheck,
+  ArrowRight,
+  AlertTriangle,
+  LogIn,
+} from "lucide-react";
+import {
+  acceptCaregiverInvitation,
+  verifyCaregiverInvitation,
+} from "@/features/caregivers/actions";
+import type { CaregiverInvitation, CaregiverScope } from "@/types";
 
-function AcceptCaregiverInvitationContent() {
+function AcceptInviteInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { profile, signInAsDemo } = useAuth();
+  const inviteId = searchParams.get("inviteId") || "";
+  const token = searchParams.get("token") || "";
 
-  const inviteId = searchParams.get("inviteId");
-  const token = searchParams.get("token");
+  const { user, profile, loading: authLoading, signInAsDemo } = useAuth();
+  const { refreshContext, setSelectedPatientId } = useCaregiverContext();
+  const { t, isRTL } = useLanguage();
 
+  const [checking, setChecking] = useState(true);
+  const [invitation, setInvitation] = useState<CaregiverInvitation | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [isAccepting, setIsAccepting] = useState(false);
   const [accepted, setAccepted] = useState(false);
-  const [loading, setLoading] = useState(false);
+
+  const humanizeScope = (scope: CaregiverScope) => {
+    switch (scope) {
+      case "VIEW_SCHEDULE":
+        return t("caregivers.scopeSchedule");
+      case "VIEW_DOSE_LOGS":
+        return t("caregivers.scopeDoses");
+      case "VIEW_LAB_RESULTS":
+        return t("caregivers.scopeLabs");
+      default:
+        return scope;
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    const runVerify = async () => {
+      if (!inviteId || !token) {
+        if (!cancelled) {
+          setValidationError(
+            isRTL
+              ? "لا يحتوي الرابط على معرّف الدعوة الصالح. يرجى فتح الرابط الكامل المرسل من المريض."
+              : "No invitation parameters detected in this URL. Open a valid invite link shared by the patient."
+          );
+          setChecking(false);
+        }
+        return;
+      }
+
+      setChecking(true);
+      const res = await verifyCaregiverInvitation(inviteId, token);
+      if (!cancelled) {
+        if (res.valid && res.invitation) {
+          setInvitation(res.invitation);
+          setValidationError(null);
+        } else {
+          setInvitation(res.invitation || null);
+          setValidationError(
+            res.reason || (isRTL ? "تعذر التحقق من صلاحية الدعوة." : "Invitation could not be verified.")
+          );
+        }
+        setChecking(false);
+      }
+    };
+
+    runVerify();
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteId, token, user?.uid, isRTL]);
 
   const handleAccept = async () => {
-    setLoading(true);
+    if (!profile?.uid || !profile?.email || !invitation) return;
+    setIsAccepting(true);
+    setValidationError(null);
     try {
-      if (!profile) {
-        signInAsDemo("CAREGIVER");
-      }
+      const rel = await acceptCaregiverInvitation({
+        inviteId: invitation.id,
+        token,
+        caregiverUserId: profile.uid,
+        caregiverEmail: profile.email,
+      });
+      await refreshContext();
+      setSelectedPatientId(rel.patientUserId);
       setAccepted(true);
-      setTimeout(() => {
-        router.push("/dashboard");
-      }, 1500);
+    } catch (err: unknown) {
+      setValidationError(
+        err instanceof Error
+          ? err.message
+          : isRTL
+          ? "تعذر قبول دعوة المتابعة الصحية."
+          : "Unable to accept caregiver invitation."
+      );
     } finally {
-      setLoading(false);
+      setIsAccepting(false);
     }
   };
 
   return (
-    <Card className="max-w-md w-full p-4 sm:p-6 md:p-8 text-center space-y-5 shadow-apple-card rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <div className="w-14 h-14 bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mx-auto shadow-apple">
-        <HeartPulse className="w-8 h-8" />
-      </div>
+    <div className="max-w-lg mx-auto py-6 sm:py-10 px-2 sm:px-4">
+      <Card>
+        <CardHeader className="text-center border-b border-hairline pb-5">
+          <div className="w-10 h-10 bg-surface-elevated text-label-primary rounded-full flex items-center justify-center mx-auto mb-3 border border-hairline">
+            <UserCheck className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <CardTitle as="h1" className="text-xl font-semibold text-label-primary">
+            {t("caregivers.acceptTitle")}
+          </CardTitle>
+          <p className="text-xs sm:text-sm text-label-secondary mt-1">
+            {t("caregivers.acceptSubtitle")}
+          </p>
+        </CardHeader>
 
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-          Caregiver Access Invitation
-        </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          You have been invited to view adherence schedules for Eleanor Vance.
-        </p>
-      </div>
+        <CardContent className="pt-6 space-y-5 text-sm">
+          {checking || authLoading ? (
+            <SkeletonCard rows={3} />
+          ) : accepted ? (
+            <div className="space-y-4 text-center">
+              <Alert
+                variant="success"
+                title={isRTL ? "تم تفعيل صلاحية المتابعة الصحية" : "Caregiver Relationship Activated"}
+              >
+                {isRTL ? (
+                  <>
+                    لديك الآن صلاحية القراءة فقط لمتابعة{" "}
+                    <strong>{invitation?.patientName || "المريض"}</strong> وفقاً للنطاقات المصرح بها.
+                  </>
+                ) : (
+                  <>
+                    You now have read-only monitoring access for{" "}
+                    <strong>{invitation?.patientName || "the patient"}</strong> according to the authorized consent scopes.
+                  </>
+                )}
+              </Alert>
+              <Button
+                variant="primary"
+                className="w-full gap-2"
+                onClick={() => router.push("/dashboard")}
+              >
+                <span>{isRTL ? "فتح لوحة متابعة المريض" : "Open Monitored Dashboard"}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+              </Button>
+            </div>
+          ) : validationError ? (
+            <div className="space-y-4">
+              <Alert
+                variant="danger"
+                title={isRTL ? "فشل التحقق من الدعوة" : "Invitation Check Failed"}
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{validationError}</span>
+                </div>
+              </Alert>
 
-      <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-750 text-left rtl:text-right text-xs text-slate-700 dark:text-slate-300 space-y-2">
-        <p className="font-semibold text-slate-900 dark:text-slate-100">Granted Scopes:</p>
-        <ul className="list-disc pl-4 rtl:pr-4 rtl:pl-0 space-y-1 text-slate-600 dark:text-slate-400">
-          <li>Read-only medication schedule &amp; dosage times</li>
-          <li>Read-only daily dose adherence logs</li>
-        </ul>
-      </div>
+              {!user && !profile && (
+                <div className="space-y-2.5 pt-2">
+                  <Link href="/login" className="block">
+                    <Button variant="primary" className="w-full gap-2">
+                      <LogIn className="w-4 h-4" aria-hidden="true" />
+                      <span>
+                        {isRTL ? "تسجيل الدخول بالحساب المدعو" : "Sign In with Invited Account"}
+                      </span>
+                    </Button>
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      signInAsDemo("CAREGIVER");
+                      router.push("/dashboard");
+                    }}
+                  >
+                    {isRTL
+                      ? "معاينة حساب مرافق تجريبي (Sarah Vance)"
+                      : "Preview Demo Caregiver Portal (Sarah Vance)"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : invitation ? (
+            <div className="space-y-5">
+              <div className="p-4 rounded-lg bg-surface-elevated border border-hairline space-y-2">
+                <p className="text-xs text-label-tertiary uppercase tracking-wider font-semibold">
+                  {isRTL ? "ملف المريض المانح للصلاحية" : "Patient Sponsor"}
+                </p>
+                <p className="text-base font-bold text-label-primary">{invitation.patientName}</p>
+                <p className="text-xs text-label-secondary break-all">
+                  {isRTL ? "مُرسلة إلى: " : "Issued for: "}
+                  <bdi dir="ltr" className="font-mono">
+                    {invitation.caregiverEmail}
+                  </bdi>
+                </p>
+                <div className="pt-2">
+                  <p className="text-xs font-semibold text-label-secondary mb-1.5">
+                    {t("caregivers.permissionsLabel")}:
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {invitation.permissions.map((scope) => (
+                      <Badge key={scope} variant="info">
+                        {humanizeScope(scope)}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-      {accepted ? (
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm font-semibold flex items-center justify-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-          Invitation accepted! Redirecting to dashboard...
-        </div>
-      ) : (
-        <div className="space-y-3 pt-2">
-          <Button
-            variant="primary"
-            className="w-full text-base font-semibold min-h-[44px]"
-            onClick={handleAccept}
-            isLoading={loading}
-          >
-            Accept Invitation &amp; Connect Profile
-          </Button>
-          <Link href="/" className="inline-block w-full">
-            <Button variant="ghost" className="w-full text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 min-h-[44px]">
-              Decline &amp; Return Home
-            </Button>
-          </Link>
-        </div>
-      )}
-    </Card>
+              <div className="p-3.5 rounded-lg bg-accent-tint border border-accent-primary/25 text-xs text-label-primary flex items-start gap-2.5">
+                <ShieldCheck
+                  className="w-4 h-4 text-accent-primary flex-shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span className="leading-relaxed">
+                  {isRTL
+                    ? "صلاحية قراءة فقط وفق الحد الأدنى من الأذونات. لا يمكنك تعديل الوصفات أو السجلات."
+                    : "Read-only least-privilege access. You cannot modify prescriptions, dose logs, or lab entries."}
+                </span>
+              </div>
+
+              {!profile ? (
+                <div className="space-y-3">
+                  <Alert variant="warning">
+                    {isRTL ? (
+                      <>
+                        سجّل الدخول باستخدام البريد{" "}
+                        <strong dir="ltr">{invitation.caregiverEmail}</strong> لقبول هذه الدعوة.
+                      </>
+                    ) : (
+                      <>
+                        Sign in with <strong>{invitation.caregiverEmail}</strong> to cryptographically accept this invitation.
+                      </>
+                    )}
+                  </Alert>
+                  <Link href="/login" className="block">
+                    <Button variant="primary" className="w-full gap-2">
+                      <LogIn className="w-4 h-4" aria-hidden="true" />
+                      <span>{isRTL ? "تسجيل الدخول للموافقة" : "Sign In to Accept"}</span>
+                    </Button>
+                  </Link>
+                </div>
+              ) : profile.email.toLowerCase() !== invitation.caregiverEmail.toLowerCase() ? (
+                <div className="space-y-3">
+                  <Alert
+                    variant="warning"
+                    title={isRTL ? "عدم تطابق البريد الإلكتروني" : "Email Mismatch"}
+                  >
+                    {isRTL ? (
+                      <>
+                        أنت مسجل حالياً باسم <strong dir="ltr">{profile.email}</strong>، لكن هذه الدعوة مخصصة للبريد{" "}
+                        <strong dir="ltr">{invitation.caregiverEmail}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        Signed in as <strong>{profile.email}</strong>, but this invite belongs to{" "}
+                        <strong>{invitation.caregiverEmail}</strong>.
+                      </>
+                    )}
+                  </Alert>
+                  {invitation.patientUserId.startsWith("demo_") && (
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => signInAsDemo("CAREGIVER")}
+                    >
+                      {isRTL ? "التبديل إلى حساب المرافق التجريبي" : "Switch to Demo Caregiver Account"}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <Button
+                  variant="primary"
+                  isLoading={isAccepting}
+                  onClick={handleAccept}
+                  className="w-full gap-2"
+                >
+                  <span>{t("caregivers.acceptButton")}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
 export default function AcceptCaregiverInvitationPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-3.5 sm:p-6 transition-colors">
-      <Suspense fallback={<div className="text-slate-500 text-sm">Loading invitation details...</div>}>
-        <AcceptCaregiverInvitationContent />
+    <DashboardLayout allowUnauthenticated>
+      <Suspense
+        fallback={
+          <div className="max-w-lg mx-auto py-8 px-4">
+            <SkeletonCard rows={4} />
+          </div>
+        }
+      >
+        <AcceptInviteInner />
       </Suspense>
-    </div>
+    </DashboardLayout>
   );
 }

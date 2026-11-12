@@ -15,6 +15,9 @@ import {
   GoogleAuthProvider,
   signOut as firebaseSignOut,
   sendEmailVerification,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./client";
@@ -25,12 +28,13 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   isDemoUser: boolean;
-  signIn: (email: string, pass: string) => Promise<void>;
+  signIn: (email: string, pass: string, rememberMe?: boolean) => Promise<void>;
   signUp: (email: string, pass: string, displayName: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   signInAsDemo: (role?: "PATIENT" | "CAREGIVER") => void;
   exitDemoMode: () => void;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -57,6 +61,58 @@ const DEMO_CAREGIVER: UserProfile = {
   accountStatus: "ACTIVE",
   role: "CAREGIVER",
 };
+
+function mergeDemoProfileOverrides(base: UserProfile): UserProfile {
+  if (typeof window === "undefined") return base;
+  try {
+    const raw = localStorage.getItem(`smart_med_demo_profile_${base.uid}`);
+    if (raw) {
+      return { ...base, ...(JSON.parse(raw) as Partial<UserProfile>) };
+    }
+  } catch {
+    // Ignore parse issue
+  }
+  return base;
+}
+
+function buildDemoUser(demo: UserProfile): User {
+  return {
+    uid: demo.uid,
+    email: demo.email,
+    displayName: demo.displayName,
+    emailVerified: true,
+    isAnonymous: false,
+    metadata: {},
+    providerData: [],
+    refreshToken: "",
+    tenantId: null,
+    delete: async () => {},
+    getIdToken: async () => "demo_token",
+    getIdTokenResult: async () => ({
+      token: "demo",
+      authTime: "",
+      issuedAtTime: "",
+      expirationTime: "",
+      signInProvider: null,
+      claims: {},
+    }),
+    reload: async () => {},
+    toJSON: () => ({}),
+    phoneNumber: null,
+    photoURL: null,
+    providerId: "demo",
+  } as unknown as User;
+}
+
+function clearBrowserSessionCaches() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem("smart_med_active_patient_id");
+    navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_USER_CACHES" });
+  } catch {
+    // Ignore storage/SW purge errors
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -114,8 +170,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // No active Firebase user: check if guest demo preview was explicitly requested
         const savedDemo = localStorage.getItem("smart_med_demo_user");
         if (savedDemo) {
-          const demoData = savedDemo === "CAREGIVER" ? DEMO_CAREGIVER : DEMO_PATIENT;
+          const demoData = mergeDemoProfileOverrides(
+            savedDemo === "CAREGIVER" ? DEMO_CAREGIVER : DEMO_PATIENT
+          );
           setProfile(demoData);
+          setUser(buildDemoUser(demoData));
           setIsDemoUser(true);
         } else {
           setProfile(null);
@@ -130,15 +189,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const exitDemoMode = () => {
     localStorage.removeItem("smart_med_demo_user");
+    clearBrowserSessionCaches();
     setIsDemoUser(false);
     setProfile(null);
     setUser(null);
   };
 
-  const signIn = async (email: string, pass: string) => {
+  const signIn = async (email: string, pass: string, rememberMe: boolean = true) => {
     localStorage.removeItem("smart_med_demo_user");
     setIsDemoUser(false);
+    try {
+      await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+    } catch {
+      // Non-fatal fallback if browser storage policy restricts persistence switching
+    }
     await signInWithEmailAndPassword(auth, email, pass);
+  };
+
+  const refreshProfile = async () => {
+    if (isDemoUser && profile?.uid) {
+      try {
+        const key = `smart_med_demo_profile_${profile.uid}`;
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          setProfile(JSON.parse(raw) as UserProfile);
+        }
+      } catch {
+        // Ignore storage parse issue
+      }
+      return;
+    }
+    if (!user?.uid) return;
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) {
+        setProfile(snap.data() as UserProfile);
+      }
+    } catch (err) {
+      console.error("Error refreshing user profile:", err);
+    }
   };
 
   const signUp = async (email: string, pass: string, displayName: string) => {
@@ -207,6 +296,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     localStorage.removeItem("smart_med_demo_user");
+    clearBrowserSessionCaches();
     setIsDemoUser(false);
     setProfile(null);
     setUser(null);
@@ -218,29 +308,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInAsDemo = (role: "PATIENT" | "CAREGIVER" = "PATIENT") => {
-    const demo = role === "CAREGIVER" ? DEMO_CAREGIVER : DEMO_PATIENT;
+    const demo = mergeDemoProfileOverrides(role === "CAREGIVER" ? DEMO_CAREGIVER : DEMO_PATIENT);
     localStorage.setItem("smart_med_demo_user", role);
     setIsDemoUser(true);
     setProfile(demo);
-    setUser({
-      uid: demo.uid,
-      email: demo.email,
-      displayName: demo.displayName,
-      emailVerified: true,
-      isAnonymous: false,
-      metadata: {},
-      providerData: [],
-      refreshToken: "",
-      tenantId: null,
-      delete: async () => {},
-      getIdToken: async () => "demo_token",
-      getIdTokenResult: async () => ({ token: "demo", authTime: "", issuedAtTime: "", expirationTime: "", signInProvider: null, claims: {} }),
-      reload: async () => {},
-      toJSON: () => ({}),
-      phoneNumber: null,
-      photoURL: null,
-      providerId: "demo",
-    } as unknown as User);
+    setUser(buildDemoUser(demo));
   };
 
   return (
@@ -256,6 +328,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signOut,
         signInAsDemo,
         exitDemoMode,
+        refreshProfile,
       }}
     >
       {children}

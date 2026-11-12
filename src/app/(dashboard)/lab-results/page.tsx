@@ -3,190 +3,300 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/firebase/auth-context";
+import { useCaregiverContext } from "@/lib/caregivers/caregiver-context";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { translateBiomarkerName } from "@/lib/i18n/translations";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { LabSubNav } from "@/components/layout/lab-subnav";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, LineChart, Upload, Search, Calendar, AlertCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Alert } from "@/components/ui/alert";
+import { SkeletonList } from "@/components/ui/skeleton";
+import { ResponsiveDataList } from "@/components/ui/responsive-data-list";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
+import { FileText, LineChart, Upload, Search } from "lucide-react";
 import { LabResult } from "@/types";
-import { getConfirmedLabResults } from "@/features/laboratory/actions";
+import { getConfirmedLabResultsPage } from "@/features/laboratory/actions";
+import { formatReferenceRange } from "@/lib/laboratory/format";
 
 export default function LabResultsPage() {
   const { profile } = useAuth();
+  const { activePatientId, isCaregiverView, hasScope, activePatientName } = useCaregiverContext();
+  const { t, language, isRTL } = useLanguage();
   const [results, setResults] = useState<LabResult[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterOutOfRange, setFilterOutOfRange] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [lastDoc, setLastDoc] = useState<unknown | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const targetUid = activePatientId || profile?.uid || "";
 
   useEffect(() => {
-    if (profile?.uid) {
-      loadResults(profile.uid);
+    if (targetUid && (!isCaregiverView || hasScope("VIEW_LAB_RESULTS"))) {
+      loadResults(targetUid);
+    } else {
+      setResults([]);
+      setLastDoc(null);
+      setHasMore(false);
+      setLoading(false);
     }
-  }, [profile]);
+  }, [targetUid, isCaregiverView, hasScope]);
 
   const loadResults = async (uid: string) => {
     setLoading(true);
     try {
-      const data = await getConfirmedLabResults(uid);
-      setResults(data);
+      const page = await getConfirmedLabResultsPage(uid, 25);
+      setResults(page.results);
+      setLastDoc(page.lastDoc);
+      setHasMore(page.hasMore);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleLoadMore = async () => {
+    if (!targetUid || !hasMore || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await getConfirmedLabResultsPage(targetUid, 25, lastDoc);
+      setResults((prev) => [...prev, ...page.results]);
+      setLastDoc(page.lastDoc);
+      setHasMore(page.hasMore);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const filteredResults = results.filter((r) => {
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
-      r.testName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.unit.toLowerCase().includes(searchQuery.toLowerCase());
+      r.testName.toLowerCase().includes(q) ||
+      r.unit.toLowerCase().includes(q) ||
+      (r.reportFileName || "").toLowerCase().includes(q);
     const matchesRange = filterOutOfRange ? r.isOutOfRange : true;
     return matchesSearch && matchesRange;
   });
 
+  const formatRef = (res: LabResult) =>
+    formatReferenceRange(res.referenceLow, res.referenceHigh);
+
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-6xl mx-auto w-full min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        {!hasScope("VIEW_LAB_RESULTS") && isCaregiverView && (
+          <Alert variant="warning" title={isRTL ? "صلاحية محدودة" : "Restricted Access"}>
+            {isRTL
+              ? `ليست لديك صلاحية عرض النتائج المخبرية للمريض ${activePatientName}.`
+              : `You do not have VIEW_LAB_RESULTS permission for ${activePatientName}.`}
+          </Alert>
+        )}
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-hairline">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
-              Confirmed Laboratory Biomarkers
+            <h1 className="text-xl sm:text-2xl font-semibold text-label-primary tracking-tight break-words">
+              {t("labResults.title")}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-              Verified clinical test readings extracted from your diagnostic laboratory panels
+            <p className="text-xs sm:text-sm text-label-secondary mt-0.5 leading-relaxed">
+              {t("labResults.subtitle")}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
             <Link href="/lab-results/trends" className="w-full sm:w-auto">
-              <Button variant="primary" size="sm" className="gap-2 shadow-apple w-full sm:w-auto min-h-[44px]">
-                <LineChart className="w-4 h-4 flex-shrink-0" /> Biomarker Trend Charts
+              <Button variant="primary" size="sm" className="gap-2 w-full sm:w-auto">
+                <LineChart className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                <span>{t("labResults.compareTrends")}</span>
               </Button>
             </Link>
-            <Link href="/lab-reports/upload" className="w-full sm:w-auto">
-              <Button variant="outline" size="sm" className="gap-2 w-full sm:w-auto min-h-[44px]">
-                <Upload className="w-4 h-4 flex-shrink-0" /> Upload Report
-              </Button>
-            </Link>
+            {!isCaregiverView && (
+              <Link href="/lab-reports/upload" className="w-full sm:w-auto">
+                <Button variant="outline" size="sm" className="gap-2 w-full sm:w-auto">
+                  <Upload className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  <span>{t("labResults.uploadReport")}</span>
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
 
+        <LabSubNav />
+
         {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-apple">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
-            <input
-              type="text"
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-surface-card p-3 sm:p-4 rounded-lg border border-hairline shadow-card">
+          <div className="w-full sm:w-80">
+            <Input
+              srOnlyLabel={t("labResults.searchPlaceholder")}
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search biomarker name or unit..."
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:outline-none min-h-[44px]"
+              placeholder={t("labResults.searchPlaceholder")}
+              leadingIcon={<Search className="w-4 h-4" aria-hidden="true" />}
             />
           </div>
 
-          <div className="flex items-center gap-3 self-start sm:self-auto text-xs py-1">
-            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700 dark:text-slate-300 min-h-[44px]">
-              <input
-                type="checkbox"
-                checked={filterOutOfRange}
-                onChange={(e) => setFilterOutOfRange(e.target.checked)}
-                className="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4"
-              />
-              Show Out-of-Range Only
-            </label>
-          </div>
+          <Switch
+            checked={filterOutOfRange}
+            onCheckedChange={setFilterOutOfRange}
+            label={t("labResults.outOfRangeOnly")}
+          />
         </div>
 
-        {/* Results Table Card */}
-        <Card className="border-slate-200/80 dark:border-slate-800 p-0 overflow-hidden shadow-apple-card">
-          <CardContent className="p-0">
-            {loading ? (
-              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">Loading verified biomarkers...</div>
-            ) : filteredResults.length === 0 ? (
-              <div className="p-8 sm:p-12 text-center space-y-3">
-                <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto">
-                  <FileText className="w-6 h-6" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">No Laboratory Results Found</h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed px-4">
-                  {searchQuery
-                    ? `No biomarkers match the filter "${searchQuery}".`
-                    : "Upload a laboratory report and confirm extracted biomarkers to populate your clinical chart."}
-                </p>
-                <Link href="/lab-reports/upload" className="inline-block pt-2">
-                  <Button variant="primary" size="md">
-                    Upload Lab Report
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="overflow-x-auto w-full">
-                <table className="min-w-[680px] w-full text-left text-sm">
-                  <thead className="bg-slate-50 dark:bg-slate-850 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                    <tr>
-                      <th className="px-5 py-3.5">Biomarker Name</th>
-                      <th className="px-5 py-3.5">Measured Reading</th>
-                      <th className="px-5 py-3.5">Standard Unit</th>
-                      <th className="px-5 py-3.5">Reference Range</th>
-                      <th className="px-5 py-3.5">Clinical Status</th>
-                      <th className="px-5 py-3.5">Collection Date</th>
-                      <th className="px-5 py-3.5 text-right">Trend</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+        {/* Results Table (Desktop) / Cards (Mobile) */}
+        {loading ? (
+          <SkeletonList count={5} />
+        ) : (
+          <>
+          <ResponsiveDataList<LabResult>
+            items={filteredResults}
+            keyExtractor={(res) => res.id}
+            emptyState={
+              <Card>
+                <EmptyState
+                  icon={FileText}
+                  title={t("labResults.emptyTitle")}
+                  description={
+                    searchQuery
+                      ? isRTL
+                        ? `لا توجد نتائج مطابقة للبحث "${searchQuery}".`
+                        : `No biomarkers match "${searchQuery}".`
+                      : t("labResults.emptyDesc")
+                  }
+                  action={
+                    !isCaregiverView ? (
+                      <Link href="/lab-reports/upload">
+                        <Button variant="primary" size="md" className="">
+                          {t("labResults.uploadReport")}
+                        </Button>
+                      </Link>
+                    ) : undefined
+                  }
+                />
+              </Card>
+            }
+            renderTable={() => (
+              <Card className="p-0 overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("labReports.testName")}</TableHead>
+                      <TableHead>{t("labReports.measuredValue")}</TableHead>
+                      <TableHead>{t("labReports.unit")}</TableHead>
+                      <TableHead>{t("labReports.refRange")}</TableHead>
+                      <TableHead>{t("labReports.flag")}</TableHead>
+                      <TableHead>{isRTL ? "تاريخ العينة" : "Collection Date"}</TableHead>
+                      <TableHead className="text-end">{t("labResults.viewTrend")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {filteredResults.map((res) => (
-                      <tr
+                      <TableRow
                         key={res.id}
-                        className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${
-                          res.isOutOfRange ? "bg-rose-50/20 dark:bg-rose-950/20" : ""
-                        }`}
+                        className={res.isOutOfRange ? "bg-rose-50/20 dark:bg-rose-950/20" : undefined}
                       >
-                        <td className="px-5 py-4 font-bold text-slate-900 dark:text-white">
-                          {res.testName}
+                        <TableCell className="font-bold text-label-primary">
+                          <span>{translateBiomarkerName(res.testName, language)}</span>
                           {res.testCode && (
-                            <span className="ml-2 text-xs font-normal text-slate-400">
-                              (LOINC: {res.testCode})
+                            <span className="ms-2 text-xs font-normal text-label-tertiary tabular-numbers">
+                              (<bdi dir="ltr">LOINC: {res.testCode}</bdi>)
                             </span>
                           )}
-                        </td>
-                        <td className="px-5 py-4 font-extrabold text-slate-900 dark:text-white text-base">
-                          {res.numericValue}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600 dark:text-slate-400 font-medium">
-                          {res.unit}
-                        </td>
-                        <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                          {res.referenceLow !== null && res.referenceHigh !== null
-                            ? `${res.referenceLow} - ${res.referenceHigh}`
-                            : res.referenceHigh !== null
-                            ? `< ${res.referenceHigh}`
-                            : res.referenceLow !== null
-                            ? `> ${res.referenceLow}`
-                            : "—"}
-                        </td>
-                        <td className="px-5 py-4">
-                          {res.isOutOfRange ? (
-                            <Badge variant="danger">Out of Range</Badge>
-                          ) : (
-                            <Badge variant="success">Normal</Badge>
-                          )}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600 dark:text-slate-400 text-xs whitespace-nowrap">
-                          {res.collectionDate}
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <Link href={`/lab-results/trends`}>
-                            <Button variant="ghost" size="sm" className="text-xs text-teal-700 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 min-h-[44px]">
-                              View Trend &rarr;
-                            </Button>
+                        </TableCell>
+                        <TableCell className="font-semibold text-label-primary text-base tabular-numbers">
+                          <bdi dir="ltr">{res.numericValue}</bdi>
+                        </TableCell>
+                        <TableCell className="text-label-secondary font-medium">
+                          <bdi dir="ltr">{res.unit}</bdi>
+                        </TableCell>
+                        <TableCell className="text-xs text-label-tertiary whitespace-nowrap tabular-numbers">
+                          <bdi dir="ltr">{formatRef(res)}</bdi>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={res.isOutOfRange ? "danger" : "success"}>
+                            {res.isOutOfRange ? t("labReports.outOfRange") : t("labReports.inRange")}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-label-secondary text-xs whitespace-nowrap tabular-numbers">
+                          <bdi dir="ltr">{res.collectionDate}</bdi>
+                        </TableCell>
+                        <TableCell className="text-end">
+                          <Link
+                            href={`/lab-results/trends?biomarker=${encodeURIComponent(res.testName)}`}
+                            className="inline-flex items-center justify-center px-3 py-2 rounded-md text-xs font-semibold text-accent-primary hover:bg-surface-elevated transition-colors"
+                          >
+                            {t("labResults.viewTrend")}
                           </Link>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
+              </Card>
             )}
-          </CardContent>
-        </Card>
+            renderMobileCard={(res) => (
+              <Card className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="font-bold text-sm text-label-primary break-words">
+                      {translateBiomarkerName(res.testName, language)}
+                    </h2>
+                    {res.testCode && (
+                      <span className="text-xs text-label-tertiary tabular-numbers">
+                        <bdi dir="ltr">LOINC: {res.testCode}</bdi>
+                      </span>
+                    )}
+                  </div>
+                  <Badge variant={res.isOutOfRange ? "danger" : "success"} className="flex-shrink-0">
+                    {res.isOutOfRange ? t("labReports.outOfRange") : t("labReports.inRange")}
+                  </Badge>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-2 tabular-numbers">
+                  <div className="text-lg font-semibold text-label-primary">
+                    <bdi dir="ltr">
+                      {res.numericValue} <span className="text-xs font-medium text-label-secondary">{res.unit}</span>
+                    </bdi>
+                  </div>
+                  <div className="text-xs text-label-tertiary">
+                    {t("labReports.refRange")}: <bdi dir="ltr">{formatRef(res)}</bdi>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-hairline text-xs">
+                  <span className="text-label-tertiary tabular-numbers">
+                    <bdi dir="ltr">{res.collectionDate}</bdi>
+                  </span>
+                  <Link
+                    href={`/lab-results/trends?biomarker=${encodeURIComponent(res.testName)}`}
+                    className="font-semibold text-accent-primary hover:underline inline-flex items-center min-h-[24px] px-1"
+                  >
+                    {t("labResults.viewTrend")}
+                  </Link>
+                </div>
+              </Card>
+            )}
+          />
+          {hasMore && (
+            <div className="flex justify-center pt-2">
+              <Button variant="outline" size="sm" onClick={handleLoadMore} isLoading={loadingMore}>
+                {isRTL ? "عرض المزيد" : "Load More"}
+              </Button>
+            </div>
+          )}
+        </>
+        )}
       </div>
     </DashboardLayout>
   );

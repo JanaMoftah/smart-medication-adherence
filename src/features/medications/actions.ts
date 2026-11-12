@@ -10,15 +10,16 @@ import {
   getDoc,
   addDoc,
   updateDoc,
-  deleteDoc,
   query,
   where,
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
-import { Medication, MedicationSchedule } from "@/types";
+import { Medication, MedicationSchedule, MedicationStatus } from "@/types";
 import { CreateMedicationInput, UpdateMedicationInput } from "@/lib/validation/schemas";
+import { inferActiveIngredientFromName } from "@/lib/catalog/medicine-catalog";
+import { recordAuditEvent } from "@/lib/audit/logger";
 
 // In-memory synthetic demo store for Eleanor Vance (Offline/Demo Mode)
 const INITIAL_DEMO_MEDICATIONS: Medication[] = [
@@ -146,6 +147,25 @@ export async function getMedications(userId: string): Promise<Medication[]> {
   }
 }
 
+export async function getMedicationById(
+  userId: string,
+  medicationId: string
+): Promise<Medication | null> {
+  if (userId.startsWith("demo_")) {
+    const { meds } = getDemoStore();
+    return meds.find((m: Medication) => m.id === medicationId) || null;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, "users", userId, "medications", medicationId));
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<Medication, "id">) };
+  } catch (err) {
+    console.error("Error fetching medication by id:", err);
+    return null;
+  }
+}
+
 export async function getSchedules(userId: string): Promise<MedicationSchedule[]> {
   if (userId.startsWith("demo_")) {
     const { scheds } = getDemoStore();
@@ -166,6 +186,10 @@ export async function createMedication(
   userId: string,
   input: CreateMedicationInput
 ): Promise<{ medicationId: string; scheduleId?: string }> {
+  const canonicalIngredient =
+    input.activeIngredient?.trim() || inferActiveIngredientFromName(input.name) || undefined;
+  const entrySource = input.sourceOfEntry || "MANUAL";
+
   if (userId.startsWith("demo_")) {
     const { meds, scheds } = getDemoStore();
     const newMedId = `med_${Date.now()}`;
@@ -173,11 +197,16 @@ export async function createMedication(
       id: newMedId,
       userId,
       name: input.name,
+      activeIngredient: canonicalIngredient,
+      catalogId: input.catalogId,
+      releaseType: input.releaseType,
       form: input.form,
       strength: input.strength,
       instructions: input.instructions,
       prescribedBy: input.prescribedBy,
       rxNumber: input.rxNumber,
+      sourceOfEntry: entrySource,
+      packageImageUrl: input.packageImageUrl,
       colorTag: input.colorTag || "#0f766e",
       status: "ACTIVE",
       startDate: input.startDate,
@@ -200,7 +229,7 @@ export async function createMedication(
         intervalDays: input.schedule.intervalDays,
         doseTimes: input.schedule.doseTimes,
         dosageQuantity: input.schedule.dosageQuantity,
-        timeZone: "UTC",
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         active: true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -208,6 +237,14 @@ export async function createMedication(
       scheds.push(newSched);
     }
     saveDemoStore(meds, scheds);
+    await recordAuditEvent({
+      actorUserId: userId,
+      targetPatientId: userId,
+      action: "MEDICATION_CREATED",
+      recordType: "MEDICATION",
+      recordId: newMedId,
+      summary: `Added ${input.name} (${input.strength}) via ${entrySource}.`,
+    });
     return { medicationId: newMedId, scheduleId: createdScheduleId };
   }
 
@@ -215,11 +252,16 @@ export async function createMedication(
   const medRef = await addDoc(collection(db, "users", userId, "medications"), {
     userId,
     name: input.name,
+    activeIngredient: canonicalIngredient || "",
+    catalogId: input.catalogId || null,
+    releaseType: input.releaseType || null,
     form: input.form,
     strength: input.strength,
     instructions: input.instructions || "",
     prescribedBy: input.prescribedBy || "",
     rxNumber: input.rxNumber || "",
+    sourceOfEntry: entrySource,
+    packageImageUrl: input.packageImageUrl || null,
     colorTag: input.colorTag || "#0f766e",
     status: "ACTIVE",
     startDate: input.startDate,
@@ -247,13 +289,183 @@ export async function createMedication(
     scheduleId = schedRef.id;
   }
 
+  await recordAuditEvent({
+    actorUserId: userId,
+    targetPatientId: userId,
+    action: "MEDICATION_CREATED",
+    recordType: "MEDICATION",
+    recordId: medRef.id,
+    summary: `Added ${input.name} (${input.strength}) via ${entrySource}.`,
+  });
+
   return { medicationId: medRef.id, scheduleId };
+}
+
+export async function updateMedication(
+  userId: string,
+  input: UpdateMedicationInput
+): Promise<void> {
+  const { id, schedule, ...medUpdates } = input;
+  const resolvedIngredient =
+    medUpdates.activeIngredient?.trim() ||
+    (medUpdates.name ? inferActiveIngredientFromName(medUpdates.name) : undefined);
+
+  if (userId.startsWith("demo_")) {
+    const { meds, scheds } = getDemoStore();
+    const index = meds.findIndex((m: Medication) => m.id === id);
+    if (index === -1) {
+      throw new Error("Medication not found");
+    }
+
+    meds[index] = {
+      ...meds[index],
+      ...(medUpdates.name !== undefined ? { name: medUpdates.name } : {}),
+      ...(resolvedIngredient !== undefined ? { activeIngredient: resolvedIngredient } : {}),
+      ...(medUpdates.catalogId !== undefined ? { catalogId: medUpdates.catalogId } : {}),
+      ...(medUpdates.releaseType !== undefined ? { releaseType: medUpdates.releaseType } : {}),
+      ...(medUpdates.form !== undefined ? { form: medUpdates.form } : {}),
+      ...(medUpdates.strength !== undefined ? { strength: medUpdates.strength } : {}),
+      ...(medUpdates.instructions !== undefined ? { instructions: medUpdates.instructions } : {}),
+      ...(medUpdates.prescribedBy !== undefined ? { prescribedBy: medUpdates.prescribedBy } : {}),
+      ...(medUpdates.rxNumber !== undefined ? { rxNumber: medUpdates.rxNumber } : {}),
+      ...(medUpdates.colorTag !== undefined ? { colorTag: medUpdates.colorTag } : {}),
+      ...(medUpdates.startDate !== undefined ? { startDate: medUpdates.startDate } : {}),
+      ...(medUpdates.endDate !== undefined ? { endDate: medUpdates.endDate } : {}),
+      ...(medUpdates.status !== undefined ? { status: medUpdates.status } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (schedule) {
+      const schedIdx = scheds.findIndex((s: MedicationSchedule) => s.medicationId === id);
+      if (schedIdx !== -1) {
+        scheds[schedIdx] = {
+          ...scheds[schedIdx],
+          medicationName: meds[index].name,
+          frequencyType: schedule.frequencyType,
+          daysOfWeek: schedule.daysOfWeek || [],
+          intervalDays: schedule.intervalDays || 1,
+          doseTimes: schedule.doseTimes,
+          dosageQuantity: schedule.dosageQuantity,
+          active: meds[index].status === "ACTIVE",
+          updatedAt: new Date().toISOString(),
+        };
+      } else {
+        scheds.push({
+          id: `sched_${Date.now()}`,
+          userId,
+          medicationId: id,
+          medicationName: meds[index].name,
+          frequencyType: schedule.frequencyType,
+          daysOfWeek: schedule.daysOfWeek || [],
+          intervalDays: schedule.intervalDays || 1,
+          doseTimes: schedule.doseTimes,
+          dosageQuantity: schedule.dosageQuantity,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          active: meds[index].status === "ACTIVE",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+    } else if (medUpdates.status !== undefined) {
+      scheds.forEach((s: MedicationSchedule) => {
+        if (s.medicationId === id) {
+          s.active = medUpdates.status === "ACTIVE";
+          s.updatedAt = new Date().toISOString();
+        }
+      });
+    }
+
+    saveDemoStore(meds, scheds);
+    await recordAuditEvent({
+      actorUserId: userId,
+      targetPatientId: userId,
+      action: "MEDICATION_UPDATED",
+      recordType: "MEDICATION",
+      recordId: id,
+      summary: `Updated medication ${meds[index].name}.`,
+    });
+    return;
+  }
+
+  const updatePayload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (medUpdates.name !== undefined) updatePayload.name = medUpdates.name;
+  if (resolvedIngredient !== undefined) updatePayload.activeIngredient = resolvedIngredient;
+  if (medUpdates.catalogId !== undefined) updatePayload.catalogId = medUpdates.catalogId || null;
+  if (medUpdates.releaseType !== undefined) updatePayload.releaseType = medUpdates.releaseType || null;
+  if (medUpdates.form !== undefined) updatePayload.form = medUpdates.form;
+  if (medUpdates.strength !== undefined) updatePayload.strength = medUpdates.strength;
+  if (medUpdates.instructions !== undefined) updatePayload.instructions = medUpdates.instructions || "";
+  if (medUpdates.prescribedBy !== undefined) updatePayload.prescribedBy = medUpdates.prescribedBy || "";
+  if (medUpdates.rxNumber !== undefined) updatePayload.rxNumber = medUpdates.rxNumber || "";
+  if (medUpdates.colorTag !== undefined) updatePayload.colorTag = medUpdates.colorTag;
+  if (medUpdates.startDate !== undefined) updatePayload.startDate = medUpdates.startDate;
+  if (medUpdates.endDate !== undefined) updatePayload.endDate = medUpdates.endDate || null;
+  if (medUpdates.status !== undefined) updatePayload.status = medUpdates.status;
+
+  await updateDoc(doc(db, "users", userId, "medications", id), updatePayload);
+
+  if (schedule) {
+    const schedSnap = await getDocs(
+      query(collection(db, "users", userId, "schedules"), where("medicationId", "==", id))
+    );
+    const activeState = medUpdates.status ? medUpdates.status === "ACTIVE" : true;
+    if (!schedSnap.empty) {
+      await updateDoc(schedSnap.docs[0].ref, {
+        ...(medUpdates.name ? { medicationName: medUpdates.name } : {}),
+        frequencyType: schedule.frequencyType,
+        daysOfWeek: schedule.daysOfWeek || [],
+        intervalDays: schedule.intervalDays || 1,
+        doseTimes: schedule.doseTimes,
+        dosageQuantity: schedule.dosageQuantity,
+        active: activeState,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await addDoc(collection(db, "users", userId, "schedules"), {
+        userId,
+        medicationId: id,
+        medicationName: medUpdates.name || "Medication",
+        frequencyType: schedule.frequencyType,
+        daysOfWeek: schedule.daysOfWeek || [],
+        intervalDays: schedule.intervalDays || 1,
+        doseTimes: schedule.doseTimes,
+        dosageQuantity: schedule.dosageQuantity,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        active: activeState,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } else if (medUpdates.status !== undefined) {
+    const schedSnap = await getDocs(
+      query(collection(db, "users", userId, "schedules"), where("medicationId", "==", id))
+    );
+    const activeState = medUpdates.status === "ACTIVE";
+    for (const sDoc of schedSnap.docs) {
+      await updateDoc(sDoc.ref, {
+        ...(medUpdates.name ? { medicationName: medUpdates.name } : {}),
+        active: activeState,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  }
+
+  await recordAuditEvent({
+    actorUserId: userId,
+    targetPatientId: userId,
+    action: "MEDICATION_UPDATED",
+    recordType: "MEDICATION",
+    recordId: id,
+    summary: `Updated medication record ${medUpdates.name || id}.`,
+  });
 }
 
 export async function updateMedicationStatus(
   userId: string,
   medicationId: string,
-  status: "ACTIVE" | "ARCHIVED" | "DISCONTINUED"
+  status: MedicationStatus
 ): Promise<void> {
   if (userId.startsWith("demo_")) {
     const { meds, scheds } = getDemoStore();
@@ -261,7 +473,21 @@ export async function updateMedicationStatus(
     if (index !== -1) {
       meds[index].status = status;
       meds[index].updatedAt = new Date().toISOString();
+      scheds.forEach((s: MedicationSchedule) => {
+        if (s.medicationId === medicationId) {
+          s.active = status === "ACTIVE";
+          s.updatedAt = new Date().toISOString();
+        }
+      });
       saveDemoStore(meds, scheds);
+      await recordAuditEvent({
+        actorUserId: userId,
+        targetPatientId: userId,
+        action: "MEDICATION_STATUS_CHANGED",
+        recordType: "MEDICATION",
+        recordId: medicationId,
+        summary: `Changed ${meds[index].name} status to ${status}.`,
+      });
     }
     return;
   }
@@ -269,6 +495,25 @@ export async function updateMedicationStatus(
   await updateDoc(doc(db, "users", userId, "medications", medicationId), {
     status,
     updatedAt: serverTimestamp(),
+  });
+
+  const schedSnap = await getDocs(
+    query(collection(db, "users", userId, "schedules"), where("medicationId", "==", medicationId))
+  );
+  for (const sDoc of schedSnap.docs) {
+    await updateDoc(sDoc.ref, {
+      active: status === "ACTIVE",
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  await recordAuditEvent({
+    actorUserId: userId,
+    targetPatientId: userId,
+    action: "MEDICATION_STATUS_CHANGED",
+    recordType: "MEDICATION",
+    recordId: medicationId,
+    summary: `Changed medication status to ${status}.`,
   });
 }
 
@@ -280,12 +525,14 @@ export async function seedStarterMedications(userId: string): Promise<void> {
   const starterMeds: CreateMedicationInput[] = [
     {
       name: "Metformin HCl",
+      activeIngredient: "Metformin",
       form: "TABLET",
       strength: "500 mg",
       instructions: "Take 1 tablet twice daily with morning and evening meals.",
       prescribedBy: "Dr. Evelyn Reed, MD",
       rxNumber: "RX-8849201",
       colorTag: "#0f766e",
+      sourceOfEntry: "CATALOG",
       startDate: new Date().toISOString().split("T")[0],
       schedule: {
         frequencyType: "DAILY",
@@ -295,12 +542,14 @@ export async function seedStarterMedications(userId: string): Promise<void> {
     },
     {
       name: "Lisinopril",
+      activeIngredient: "Lisinopril",
       form: "TABLET",
       strength: "10 mg",
       instructions: "Take 1 tablet once daily in the morning.",
       prescribedBy: "Dr. Evelyn Reed, MD",
       rxNumber: "RX-4491023",
       colorTag: "#2563eb",
+      sourceOfEntry: "CATALOG",
       startDate: new Date().toISOString().split("T")[0],
       schedule: {
         frequencyType: "DAILY",
@@ -310,12 +559,14 @@ export async function seedStarterMedications(userId: string): Promise<void> {
     },
     {
       name: "Atorvastatin Calcium",
+      activeIngredient: "Atorvastatin",
       form: "TABLET",
       strength: "20 mg",
       instructions: "Take 1 tablet at bedtime.",
       prescribedBy: "Dr. Evelyn Reed, MD",
       rxNumber: "RX-7731920",
       colorTag: "#7c3aed",
+      sourceOfEntry: "CATALOG",
       startDate: new Date().toISOString().split("T")[0],
       schedule: {
         frequencyType: "DAILY",

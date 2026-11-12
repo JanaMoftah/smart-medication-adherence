@@ -1,80 +1,113 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { HeartPulse, ArrowLeft, ShieldCheck, Lock, EyeOff, Trash2 } from "lucide-react";
+import { PublicUtilityHeader } from "@/components/layout/onboarding-shell";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { ShieldCheck, Lock, EyeOff, Trash2 } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-3.5 sm:px-6 lg:px-8 text-slate-900 dark:text-slate-100 transition-colors">
-      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white min-h-[44px] py-2"
-        >
-          <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Return to Home
-        </Link>
+  const { t, isRTL } = useLanguage();
 
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-300 text-xs font-semibold">
-            <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-            <span>Healthcare Privacy &amp; Data Governance</span>
+  const sections = isRTL
+    ? [
+        {
+          icon: Lock,
+          title: "1. بنية أمان قائمة على عدم الثقة الافتراضية",
+          body: "تفرض منصة سمارت ميد عزلاً صارماً لبيانات كل مستخدم على مستوى قاعدة البيانات. تُحفظ الجداول الدوائية وسجلات الجرعات والتقارير المخبرية ضمن مجموعات فرعية مخصصة، ولا يمكن لأي مستخدم آخر الوصول إليها دون تفويض صريح ومشفّر.",
+        },
+        {
+          icon: EyeOff,
+          title: "2. معالجة مخبرية خالية من البيانات التعريفية",
+          body: "عند رفع تقرير مخبري، تجري قراءة القيم والرموز المخبرية في ذاكرة معالجة مؤقتة، ولا تُرسل بياناتك الشخصية التعريفية إلى نماذج خارجية عامة للتدريب أو التخزين الدائم.",
+        },
+        {
+          icon: ShieldCheck,
+          title: "3. المراجعة البشرية الإلزامية قبل الحفظ السريري",
+          body: "تظل القيم المستخلصة من المختبر في حالة مسودة قيد المراجعة حتى تتحقق منها وتؤكدها بنفسك. لا يقوم النظام بحفظ أي نتيجة مخبرية تلقائياً في سجلات المؤشرات الحيوية دون اعتمادك.",
+        },
+        {
+          icon: Trash2,
+          title: "4. الحق الكامل في التصدير والمحو الشامل",
+          body: "تحتفظ بالملكية الكاملة لسجلاتك الصحية. يمكنك تصدير أرشيفك الصحي أو حذف حسابك نهائياً في أي وقت، مما يزيل الوصفات وسجلات الجرعات والتقارير وروابط مقدمي الرعاية.",
+        },
+      ]
+    : [
+        {
+          icon: Lock,
+          title: "1. Zero-Trust Healthcare Architecture",
+          body: "SmartMed enforces strict tenant boundaries at the database engine level. Medication schedules, dose logs, and diagnostic laboratory records are stored within user-namespaced subcollections, preventing unauthorized queries or cross-account access.",
+        },
+        {
+          icon: EyeOff,
+          title: "2. Zero-PII Laboratory Extraction Pipeline",
+          body: "When diagnostic laboratory reports are uploaded, text and biomarker parsing occur inside ephemeral memory. Your personal identifiers and medical history are never shared with public LLM training pipelines or retained in third-party logs.",
+        },
+        {
+          icon: ShieldCheck,
+          title: "3. Human-in-the-Loop Clinical Safeguard",
+          body: "Extracted biomarkers always remain unverified candidates until you inspect, adjust, and explicitly confirm every field. Unverified automated extractions are never written directly into your confirmed longitudinal trends.",
+        },
+        {
+          icon: Trash2,
+          title: "4. Right to Portability & Cascading Erasure",
+          body: "You retain full ownership of your clinical records. From Privacy Settings you may download a portable archive or permanently erase your account along with all medications, dose logs, lab reports, and caregiver relationships.",
+        },
+      ];
+
+  return (
+    <div className="min-h-screen bg-surface-canvas text-label-primary transition-colors font-sans">
+      <PublicUtilityHeader backHref="/" showBrand={false} backLabel={t("common.backToHome")} />
+
+      <main className="max-w-4xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-accent-tint border border-accent-primary/20 text-accent-primary text-xs font-semibold">
+            <ShieldCheck className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            <span>{isRTL ? "خصوصية البيانات الصحية والحوكمة" : "Healthcare Privacy & Data Governance"}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Privacy Policy &amp; Security Principles
+          <h1 className="text-2xl sm:text-3xl font-semibold text-label-primary tracking-tight">
+            {isRTL ? "سياسة الخصوصية ومبادئ الأمان" : "Privacy Policy & Security Principles"}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Last updated: November 2026 &bull; Strict Patient Data Sovereignty Policy
+          <p className="text-xs sm:text-sm text-label-secondary">
+            {isRTL
+              ? "آخر تحديث: نوفمبر 2026 • سياسة سيادة المريض على بياناته"
+              : "Last updated: November 2026 • Patient Data Sovereignty Standard"}
           </p>
         </div>
 
-        <Card className="border-slate-200 dark:border-slate-800 shadow-apple-card bg-white dark:bg-slate-900">
-          <CardContent className="p-4 sm:p-6 md:p-8 space-y-6 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            <section className="space-y-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Lock className="w-5 h-5 text-teal-600 dark:text-teal-400" /> 1. Zero-Trust Healthcare Architecture
-              </h2>
-              <p>
-                The Smart Medication Adherence Platform enforces strict tenant boundaries at the database engine level.
-                All medication schedules, dose logs, and diagnostic laboratory records are stored within dedicated user-namespaced
-                subcollections. No other user can access or query your medical data without explicit, cryptographic authorization.
-              </p>
-            </section>
-
-            <section className="space-y-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <EyeOff className="w-5 h-5 text-teal-600 dark:text-teal-400" /> 2. Zero-PII Machine Learning Pipeline
-              </h2>
-              <p>
-                When you upload diagnostic laboratory reports, optical character recognition and parsing are executed
-                in ephemeral memory. Your personal identifiers, patient names, and addresses are never transmitted to public
-                large language model training loops or persisted in external model logs.
-              </p>
-            </section>
-
-            <section className="space-y-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" /> 3. Human-in-the-Loop Safeguard
-              </h2>
-              <p>
-                Extracted laboratory values are always classified as unverified candidates until you review, edit, and
-                explicitly confirm them. The system never commits unverified AI extractions directly to your clinical biomarker records.
-              </p>
-            </section>
-
-            <section className="space-y-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Trash2 className="w-5 h-5 text-teal-600 dark:text-teal-400" /> 4. Right to Erasure &amp; Cascading Deletion
-              </h2>
-              <p>
-                You retain complete sovereign ownership over your health records. If you choose to delete your account,
-                our system initiates a complete cascading purge: all medications, historical dose logs, uploaded PDFs,
-                and caregiver links are permanently erased.
-              </p>
-            </section>
+        <Card>
+          <CardContent className="p-5 sm:p-6 md:p-8 space-y-6 text-sm text-label-secondary leading-relaxed">
+            {sections.map((section) => {
+              const Icon = section.icon;
+              return (
+                <section key={section.title} className="space-y-2">
+                  <h2 className="text-base sm:text-lg font-bold text-label-primary flex items-center gap-2">
+                    <Icon className="w-5 h-5 text-accent-primary flex-shrink-0" aria-hidden="true" />
+                    <span>{section.title}</span>
+                  </h2>
+                  <p>{section.body}</p>
+                </section>
+              );
+            })}
           </CardContent>
         </Card>
-      </div>
+
+        <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+          <Link
+            href="/terms"
+            className="font-semibold text-accent-primary hover:underline inline-flex items-center min-h-[24px] px-1"
+          >
+            {t("nav.terms")}
+          </Link>
+          <Link
+            href="/register"
+            className="font-semibold text-accent-primary hover:underline inline-flex items-center min-h-[24px] px-1"
+          >
+            {t("nav.register")}
+          </Link>
+        </div>
+      </main>
     </div>
   );
 }

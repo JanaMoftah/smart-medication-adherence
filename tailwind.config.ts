@@ -11,6 +11,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        surface: {
+          canvas: "var(--surface-canvas)",
+          card: "var(--surface-card)",
+          elevated: "var(--surface-elevated)",
+          subtle: "var(--surface-subtle)",
+        },
         system: {
           bg: "var(--system-bg)",
           card: "var(--system-card)",
@@ -18,6 +24,13 @@ const config: Config = {
           "card-elevated": "var(--system-card-elevated)",
           border: "var(--system-border)",
           "border-strong": "var(--system-border-strong)",
+        },
+        border: {
+          hairline: "var(--border-hairline)",
+          control: "var(--border-control)",
+        },
+        brand: {
+          deep: "var(--brand-deep)",
         },
         label: {
           primary: "var(--label-primary)",
@@ -27,10 +40,40 @@ const config: Config = {
         },
         accent: {
           DEFAULT: "var(--accent)",
+          primary: "var(--accent-primary)",
+          "primary-hover": "var(--accent-primary-hover)",
+          "on-primary": "var(--accent-on-primary)",
+          tint: "var(--accent-tint)",
           hover: "var(--accent-hover)",
           subtle: "var(--accent-subtle)",
           border: "var(--accent-border)",
           foreground: "var(--accent-foreground)",
+        },
+        clinical: {
+          success: {
+            DEFAULT: "var(--clinical-success)",
+            subtle: "var(--clinical-success-subtle)",
+            border: "var(--clinical-success-border)",
+            text: "var(--clinical-success-text)",
+          },
+          warning: {
+            DEFAULT: "var(--clinical-warning)",
+            subtle: "var(--clinical-warning-subtle)",
+            border: "var(--clinical-warning-border)",
+            text: "var(--clinical-warning-text)",
+          },
+          danger: {
+            DEFAULT: "var(--clinical-danger)",
+            subtle: "var(--clinical-danger-subtle)",
+            border: "var(--clinical-danger-border)",
+            text: "var(--clinical-danger-text)",
+          },
+          info: {
+            DEFAULT: "var(--clinical-info)",
+            subtle: "var(--clinical-info-subtle)",
+            border: "var(--clinical-info-border)",
+            text: "var(--clinical-info-text)",
+          },
         },
         primary: {
           50: "#f0fdfa",
@@ -42,33 +85,62 @@ const config: Config = {
           600: "#0d9488",
           700: "#0f766e",
           800: "#115e59",
-          900: "#134e4a",
+          900: "#0b4f48",
+          950: "#042f2e",
         },
+        slate: {
+          750: "#283548",
+          850: "#172033",
+        },
+      },
+      spacing: {
+        4.5: "1.125rem",
+      },
+      backdropBlur: {
+        xs: "2px",
       },
       fontFamily: {
         sans: [
+          "var(--font-sans)",
+          "var(--font-arabic)",
           "-apple-system",
           "BlinkMacSystemFont",
           '"SF Pro Text"',
-          '"SF Pro Display"',
           '"Segoe UI"',
-          "Roboto",
-          "Helvetica",
-          "Arial",
           "sans-serif",
+        ],
+        mono: [
+          "var(--font-mono)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          "monospace",
         ],
       },
       boxShadow: {
-        apple: "0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04)",
-        "apple-card": "0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02)",
-        "apple-elevated": "0 12px 32px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03)",
+        subtle: "0 1px 2px 0 rgba(0, 0, 0, 0.04)",
+        card: "0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03)",
+        elevated: "0 8px 24px -4px rgba(0, 0, 0, 0.08), 0 3px 8px -2px rgba(0, 0, 0, 0.03)",
+        dialog: "0 16px 40px -6px rgba(0, 0, 0, 0.12), 0 6px 16px -2px rgba(0, 0, 0, 0.05)",
+        // Backwards compatibility mappings for existing references
+        apple: "0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03)",
+        "apple-card": "0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03)",
+        "apple-elevated": "0 8px 24px -4px rgba(0, 0, 0, 0.08), 0 3px 8px -2px rgba(0, 0, 0, 0.03)",
       },
       borderRadius: {
-        "apple-sm": "8px",
-        "apple-md": "12px",
-        "apple-lg": "16px",
-        "apple-xl": "20px",
-        "apple-2xl": "24px",
+        sm: "6px",
+        md: "10px",
+        lg: "14px",
+        xl: "18px",
+        "2xl": "22px",
+        // Backwards compatibility
+        "apple-sm": "6px",
+        "apple-md": "10px",
+        "apple-lg": "14px",
+        "apple-xl": "18px",
+        "apple-2xl": "22px",
       },
     },
   },
