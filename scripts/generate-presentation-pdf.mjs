@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const HTML_PATH = path.join(process.cwd(), "PRESENTATION.html");
-const PDF_PATH = path.join(process.cwd(), "PRESENTATION_SLIDES.pdf");
+const PDF_PATH = path.join(process.cwd(), "SMART_MEDICATION_PRESENTATION.pdf");
 
 async function generate() {
   console.log("Launching browser to verify presentation slides...");

@@ -12,23 +12,28 @@
   <style>
     :root {
       --primary: #0f766e;
-      --primary-light: #ccfbf1;
+      --primary-light: #f0fdfa;
+      --primary-tint: #ccfbf1;
       --primary-dark: #115e59;
       --accent: #0284c7;
-      --accent-light: #e0f2fe;
+      --accent-light: #f0f9ff;
       --danger: #b91c1c;
-      --danger-light: #fee2e2;
+      --danger-light: #fef2f2;
       --warning: #b45309;
-      --warning-light: #fef3c7;
+      --warning-light: #fffbeb;
       --success: #15803d;
-      --success-light: #dcfce7;
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-card: #1e293b;
-      --border: #334155;
-      --border-accent: rgba(15, 118, 110, 0.4);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --success-light: #f0fdf4;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
     }
 
     * {
@@ -55,24 +60,28 @@
       left: 0;
       right: 0;
       height: 54px;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
       z-index: 1000;
+      box-shadow: var(--shadow-sm);
     }
 
     .toolbar-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: 800;
       font-size: 15px;
-      color: #38bdf8;
+      color: var(--primary);
       font-family: 'Cairo', sans-serif;
+    }
+
+    .toolbar-brand svg {
+      color: var(--primary);
     }
 
     .toolbar-actions {
@@ -84,19 +93,20 @@
     .slide-select {
       background: var(--surface-card);
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       padding: 6px 14px;
       border-radius: 8px;
       font-family: inherit;
       font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
-      max-width: 320px;
+      max-width: 340px;
     }
 
     .btn {
       background: var(--surface-card);
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       padding: 7px 16px;
       border-radius: 8px;
       font-family: inherit;
@@ -128,7 +138,7 @@
     .presentation-container {
       position: absolute;
       top: 54px;
-      bottom: 42px;
+      bottom: 44px;
       left: 0;
       right: 0;
       display: flex;
@@ -140,12 +150,12 @@
     /* Slide Frame - 16:9 Aspect Ratio */
     .slide-frame {
       width: 100%;
-      max-width: 1400px;
+      max-width: 1380px;
       aspect-ratio: 16 / 9;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 18px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      box-shadow: var(--shadow-lg);
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -158,15 +168,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.99); }
+      from { opacity: 0; transform: scale(0.995); }
       to { opacity: 1; transform: scale(1); }
     }
 
     /* Slide Header */
     .slide-header {
       padding: 18px 36px;
-      background: rgba(30, 41, 59, 0.45);
-      border-bottom: 1px solid var(--border);
+      background: #fafcfc;
+      border-bottom: 1.5px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -182,27 +192,31 @@
     .slide-num-pill {
       background: var(--primary);
       color: white;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
-      padding: 3px 12px;
+      padding: 4px 14px;
       border-radius: 20px;
+      letter-spacing: 0.5px;
     }
 
     .slide-title {
       font-family: 'Cairo', sans-serif;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       color: var(--text-main);
     }
 
     .slide-category {
-      background: rgba(56, 189, 248, 0.12);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-tint);
       padding: 4px 14px;
       border-radius: 30px;
       font-size: 13px;
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Slide Body */
@@ -231,17 +245,17 @@
     }
 
     .slide-subtitle {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
-      color: #2dd4bf;
+      color: var(--primary);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .slide-desc {
-      font-size: 15.5px;
-      color: #cbd5e1;
+      font-size: 15px;
+      color: var(--text-muted);
       line-height: 1.7;
       text-align: justify;
     }
@@ -250,53 +264,59 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
     .feature-item {
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      font-size: 14.5px;
-      color: #f1f5f9;
-      background: rgba(30, 41, 59, 0.65);
-      border: 1px solid rgba(51, 65, 85, 0.7);
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--surface-card);
+      border: 1px solid var(--border);
       padding: 11px 15px;
       border-radius: 10px;
       line-height: 1.5;
     }
 
     .feature-icon-badge {
-      background: var(--primary);
-      color: white;
-      min-width: 26px;
-      height: 26px;
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      min-width: 28px;
+      height: 28px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
       flex-shrink: 0;
       margin-top: 1px;
     }
 
+    .feature-icon-badge svg {
+      width: 16px;
+      height: 16px;
+    }
+
     .feature-item strong {
-      color: #38bdf8;
+      color: var(--primary-dark);
     }
 
     .safety-highlight-card {
-      background: rgba(185, 28, 28, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
+      background: var(--danger-light);
+      border: 1.5px solid rgba(220, 38, 38, 0.25);
+      color: #991b1b;
       padding: 12px 16px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.6;
     }
 
     .safety-highlight-card strong {
-      color: #f87171;
-      display: block;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 2px;
     }
 
@@ -311,10 +331,10 @@
     .screenshot-card {
       width: 100%;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
-      background: #000;
+      background: #f8fafc;
     }
 
     .screenshot-card img {
@@ -323,45 +343,50 @@
       max-height: 480px;
       object-fit: contain;
       display: block;
-      background: #0f172a;
+      background: #f8fafc;
     }
 
     /* Cover Slide Specific */
     .cover-content {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
     }
 
     .cover-tag {
-      background: rgba(15, 118, 110, 0.25);
-      color: #2dd4bf;
-      border: 1px solid #0f766e;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary-tint);
       padding: 6px 20px;
       border-radius: 30px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .cover-main-title {
       font-family: 'Cairo', sans-serif;
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 900;
-      line-height: 1.3;
-      color: #ffffff;
-      background: linear-gradient(135deg, #ffffff 40%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    .cover-main-title .highlight {
+      color: var(--primary);
+      display: block;
     }
 
     .cover-sub {
-      font-size: 18px;
-      color: #94a3b8;
-      max-width: 740px;
+      font-size: 16.5px;
+      color: var(--text-muted);
+      max-width: 760px;
       line-height: 1.7;
     }
 
@@ -370,31 +395,47 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 16px;
       width: 100%;
-      margin-top: 15px;
+      margin-top: 14px;
     }
 
     .journey-card {
-      background: var(--surface-card);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
       padding: 18px 14px;
       border-radius: 12px;
       text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
     }
 
-    .journey-step {
-      font-size: 26px;
-      margin-bottom: 8px;
+    .journey-icon-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      border: 1px solid var(--primary-tint);
     }
+
+    .journey-icon-wrap svg {
+      width: 22px;
+      height: 22px;
+    }
+
     .journey-title {
       font-size: 15px;
-      font-weight: 700;
-      color: #f1f5f9;
+      font-weight: 800;
+      color: var(--text-main);
       margin-bottom: 4px;
       font-family: 'Cairo', sans-serif;
     }
     .journey-desc {
       font-size: 12.5px;
-      color: var(--text-muted);
+      color: var(--text-dim);
       line-height: 1.5;
     }
 
@@ -404,8 +445,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 42px;
-      background: rgba(15, 23, 42, 0.95);
+      height: 44px;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -414,12 +455,13 @@
       z-index: 1000;
       font-size: 13.5px;
       color: var(--text-muted);
+      box-shadow: 0 -2px 4px rgba(0,0,0,0.02);
     }
 
     .progress-bar-container {
       flex: 1;
       height: 5px;
-      background: #334155;
+      background: var(--border);
       border-radius: 4px;
       margin: 0 24px;
       overflow: hidden;
@@ -427,7 +469,7 @@
 
     .progress-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0f766e, #38bdf8);
+      background: linear-gradient(90deg, var(--primary), var(--accent));
       width: 4.5%;
       transition: width 0.25s ease;
     }
@@ -435,17 +477,17 @@
     .nav-hints {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .kbd {
-      background: #334155;
-      color: #f1f5f9;
+      background: var(--surface-card);
+      color: var(--text-main);
       padding: 2px 7px;
       border-radius: 4px;
       font-size: 11.5px;
       font-family: monospace;
-      border: 1px solid #475569;
+      border: 1px solid var(--border-strong);
     }
 
     /* Print Styles */
@@ -483,6 +525,12 @@
       .slide-title {
         color: #0f172a !important;
       }
+      .cover-main-title {
+        color: #0f172a !important;
+      }
+      .cover-main-title .highlight {
+        color: #0f766e !important;
+      }
       .slide-desc, .feature-item {
         color: #334155 !important;
         background: #f8fafc !important;
@@ -493,7 +541,7 @@
       }
       @page {
         size: A4 landscape;
-        margin: 10mm;
+        margin: 8mm;
       }
     }
   </style>
@@ -529,34 +577,51 @@
     <!-- ==================== SLIDE 01: COVER ==================== -->
     <div class="slide-frame active" data-title="الغلاف الرئيسي والمقدمة">
       <div class="slide-header">
-        <span class="slide-category">عرض المنصة للجمهور والمحكمين</span>
-        <span class="slide-num-pill">01 / 22</span>
+        <span class="slide-category">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>عرض المنصة للجمهور والمحكمين</span>
+        </span>
+        <span class="slide-num-pill">شريحة 1 من 22</span>
       </div>
       <div class="slide-body single-col">
         <div class="cover-content">
-          <span class="cover-tag">رفيقك الصحي الذكي لسلامة العلاج والاطمئنان الأسري</span>
-          <h1 class="cover-main-title">منصة المتابعة الذكية للالتزام الدوائي<br>وتحليل التقارير الطبية</h1>
+          <span class="cover-tag">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>رفيقك الصحي الذكي لسلامة العلاج والاطمئنان الأسري</span>
+          </span>
+          <h1 class="cover-main-title">
+            <span class="highlight">منصة المتابعة الذكية للالتزام الدوائي</span>
+            وتحليل التقارير الطبية
+          </h1>
           <p class="cover-sub">
             تطبيق صحي سهل وبسيط يساعد المريض على تذكر أدويته، ويحميه من أخطاء وتعارضات الأدوية، ويقرأ أوراق التحاليل الطبية بالذكاء الاصطناعي لمتابعة تحسن صحته خطوة بخطوة بالتعاون مع عائلته.
           </p>
           <div class="journey-grid">
             <div class="journey-card">
-              <div class="journey-step">📷</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
               <div class="journey-title">مسح الدواء بسهولة</div>
               <div class="journey-desc">مسح باركود العلبة بالكاميرا دون كتابة يدوية.</div>
             </div>
             <div class="journey-card">
-              <div class="journey-step">⏰</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
               <div class="journey-title">تذكير وتوثيق الجرعات</div>
               <div class="journey-desc">متابعة يومية بنقرة واحدة وحساب نسبة التزامك.</div>
             </div>
             <div class="journey-card">
-              <div class="journey-step">🔬</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31M14 2v7.31M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+              </div>
               <div class="journey-title">قراءة أوراق التحاليل</div>
               <div class="journey-desc">تفريغ نتائج الفحوصات ومساعد ذكي يشرحها ببساطة.</div>
             </div>
             <div class="journey-card">
-              <div class="journey-step">👨‍👩‍👧‍👦</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
               <div class="journey-title">مشاركة العائلة ومقدم الرعاية</div>
               <div class="journey-desc">تمكين أبنائك أو ممرضك من الاطمئنان عليك براحة وأمان.</div>
             </div>
@@ -569,28 +634,37 @@
     <div class="slide-frame" data-title="الصفحة الترحيبية واستكشاف المنصة">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">02 / 22</span>
+          <span class="slide-num-pill">شريحة 2 من 22</span>
           <h2 class="slide-title">الصفحة الترحيبية للمنصة</h2>
         </div>
         <span class="slide-category">الانطباع الأول وسهولة الاستخدام</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">واجهة واضحة ومريحة ترحب بالمستخدم</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>واجهة واضحة ومريحة ترحب بالمستخدم</span>
+          </div>
           <p class="slide-desc">
             الصفحة الأولى التي يقابلها المريض؛ صُممت بأسلوب هادئ ومريح للعين يركز على سهولة القراءة وتوضيح فوائد المنصة، مع مراعاة كبار السن ودعم كامل للغة العربية.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🌐</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </span>
               <div><strong>تبديل اللغة فوري:</strong> الانتقال بين العربية والإنجليزية بلمسة واحدة في أي وقت.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">💡</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              </span>
               <div><strong>ثلاثة أوضاع إضاءة:</strong> الوضع النهاري المشرق، الوضع الليلي المريح، ووضع الراحة الدافئ لتقليل إجهاد العين.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🚀</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
               <div><strong>تجربة فورية بضغطة زر:</strong> الدخول كـ "ضيف تجريبي" واستكشاف كل مزايا المنصة دون الحاجة للتسجيل المعقد.</div>
             </li>
           </ul>
@@ -607,28 +681,37 @@
     <div class="slide-frame" data-title="تسجيل الدخول والتجربة الفورية">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">03 / 22</span>
+          <span class="slide-num-pill">شريحة 3 من 22</span>
           <h2 class="slide-title">تسجيل الدخول والتجربة السريعة</h2>
         </div>
         <span class="slide-category">أمان وسرعة الوصول</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">دخول آمن وخيارات تجريبية مخصصة للتقييم</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m21 2-2 2m-1.5 1.5L14 9l-2 2-2 2-4 4-2-2 4-4 2-2 3.5-3.5L18 4z"/><circle cx="7.5" cy="16.5" r="2.5"/></svg>
+            <span>دخول آمن وخيارات تجريبية مخصصة للتقييم</span>
+          </div>
           <p class="slide-desc">
             تمنح المنصة المستخدمين حرية الدخول بحسابهم المفضل بكل أمان، كما تتيح للجان التحكيم والمشرفين خيارات خاصة للدخول الفوري كـ "مريض" أو كـ "مقدم رعاية".
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🔑</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              </span>
               <div><strong>دخول بنقرة واحدة:</strong> عبر حساب Google المعتمد أو البريد الإلكتروني وكلمة المرور.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">👤</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
               <div><strong>زر تجربة المريض:</strong> استعراض لوحة المريض "إليانور فانس" الممتلئة بأدوية السكري والضغط وجرعات اليوم.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🤝</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
               <div><strong>زر تجربة مقدم الرعاية:</strong> استعراض واجهة الابنة أو الممرضة "سارة" لمتابعة صحة والدتها عن بعد.</div>
             </li>
           </ul>
@@ -645,28 +728,37 @@
     <div class="slide-frame" data-title="لوحة المتابعة اليومية للمريض">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">04 / 22</span>
+          <span class="slide-num-pill">شريحة 4 من 22</span>
           <h2 class="slide-title">لوحة المتابعة اليومية للمريض</h2>
         </div>
         <span class="slide-category">مركز يومك الصحي</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">كل ما تحتاجه اليوم في شاشة واحدة منظمة</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span>كل ما تحتاجه اليوم في شاشة واحدة منظمة</span>
+          </div>
           <p class="slide-desc">
             الصفحة التي يفتحها المريض يومياً لمتابعة حالته؛ تجمع له جرعات اليوم ومواعيدها، وتشجعه باستمرار عبر قياس نسبة التزامه بمواعيد العلاج.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🎯</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </span>
               <div><strong>حلقة الالتزام الذكية:</strong> نسبة مئوية بصرية (مثل 83%) توضح التزامك وتمنحك حافزاً للحفاظ على انتظام علاجك.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">📋</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              </span>
               <div><strong>بطاقات إحصاء فورية:</strong> كم جرعة أخذتها اليوم؟ كم جرعة متبقية؟ وهل فاتك أي موعد؟</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">✅</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
               <div><strong>زر "تناول الجرعة" السريع:</strong> بمجرد أخذ الدواء، تضغط زراً واحداً لتتحول الجرعة للأخضر مع توثيق وقت الأخذ.</div>
             </li>
           </ul>
@@ -683,28 +775,37 @@
     <div class="slide-frame" data-title="صيدليتك الرقمية وسجل الأدوية">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">05 / 22</span>
+          <span class="slide-num-pill">شريحة 5 من 22</span>
           <h2 class="slide-title">صيدليتك الرقمية وسجل الأدوية</h2>
         </div>
         <span class="slide-category">إدارة الوصفات الطبية</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">تنظيم كامل لجميع أدويتك النشطة والمؤرشفة</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+            <span>تنظيم كامل لجميع أدويتك النشطة والمؤرشفة</span>
+          </div>
           <p class="slide-desc">
             وداعاً لضياع علب الأدوية أو نسيان تركيزها؛ هنا تجد سجلاً منظماً لكل دواء موصوف لك، مع ألوان مميزة وتفاصيل واضحة عن كل مستحضر.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🎨</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2Z"/></svg>
+              </span>
               <div><strong>ألوان مميزة لكل دواء:</strong> تمييز بصري بألوان مخصصة لكل علبة لتجنب اللبس بين الأدوية المتشابهة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">💊</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+              </span>
               <div><strong>أيقونات الأشكال الصيدلانية:</strong> توضيح شكل الدواء فوراً (أقراص، كبسولات، شراب، حقن إنسولين، أو قطرات).</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">⏸️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              </span>
               <div><strong>إيقاف مؤقت أو أرشفة:</strong> إمكانية إيقاف دواء مؤقتاً بتوصية الطبيب دون مسح تاريخه وسجلاته السابقة.</div>
             </li>
           </ul>
@@ -721,28 +822,37 @@
     <div class="slide-frame" data-title="إضافة دواء جديد بالمسح الذكي">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">06 / 22</span>
+          <span class="slide-num-pill">شريحة 6 من 22</span>
           <h2 class="slide-title">إضافة دواء جديد بالمسح الذكي</h2>
         </div>
         <span class="slide-category">سهولة الإدخال والتكنولوجيا</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">امسح باركود العلبة أو صورها ليتعرف عليها النظام</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>امسح باركود العلبة أو صورها ليتعرف عليها النظام</span>
+          </div>
           <p class="slide-desc">
             لا داعي لكتابة الأسماء الطبية المعقدة يدوياً؛ تتيح المنصة مسح باركود العلبة بكاميرا الهاتف أو البحث باسم الدواء لتعبئة البيانات تلقائياً.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">📷</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+              </span>
               <div><strong>المسح بالكاميرا:</strong> قراءة الباركود الدولي للدواء واستخراج اسمه التجاري والمادة الفعالة فورياً.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🔍</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
               <div><strong>دليل دوائي موثوق:</strong> بحث ذكي بالاسم التجاري أو العلمي بالعربية والإنجليزية.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">⚡</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
               <div><strong>عينات سريعة للتجربة:</strong> أزرار جاهزة لأدوية شهيرة (مثل جلوكوفاج وسيدوفاج) لاختبار الميزة فوراً بنقرة واحدة.</div>
             </li>
           </ul>
@@ -759,28 +869,38 @@
     <div class="slide-frame" data-title="الأمان الذكي: كشف تكرار المادة الفعالة">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">07 / 22</span>
+          <span class="slide-num-pill">شريحة 7 من 22</span>
           <h2 class="slide-title">الأمان الذكي: كشف تكرار المادة الفعالة</h2>
         </div>
         <span class="slide-category">حماية المريض من الأخطاء القاتلة</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">تنبيه أحمر فوري يمنع التسمم بالجرعة الزائدة</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>تنبيه أحمر فوري يمنع التسمم بالجرعة الزائدة</span>
+          </div>
           <p class="slide-desc">
             أكبر خطر يواجه المرضى هو أخذ دوائين بأسماء تجارية مختلفة يحتويان على نفس المادة الفعالة دون علمهم؛ هنا يتدخل النظام فوراً بحاجز أمان ذكي.
           </p>
           <div class="safety-highlight-card">
-            <strong>🚨 مثال حي من النظام:</strong>
-            عندما يحاول المريض إضافة دواء "سيدوفاج Cidophage" وهو يتناول بالفعل "جلوكوفاج Glucophage"، يظهر تنبيه أحمر يوضح أن الدوائين يحتويان على مادة <code>Metformin</code> ويمنع تناول الجرعة المزدوجة!
+            <strong>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>مثال حي من النظام الفعلي:</span>
+            </strong>
+            عند محاولة إضافة دواء "سيدوفاج Cidophage" والمريض يتناول "جلوكوفاج Glucophage"، يظهر تنبيه أحمر يوضح أن كلاهما يحتوي على مادة <code>Metformin</code> ويمنع الجرعة المزدوجة!
           </div>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🛡️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               <div><strong>فحص على مستوى المادة الفعالة:</strong> مقارنة التركيب الدوائي الحقيقي وليس مجرد الاسم المكتوب على العلبة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">⚠️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
               <div><strong>كشف تداخل الأدوية:</strong> تنبيه المريض إذا كان الدواء الجديد يتعارض مع أدوية السيولة أو الضغط التي يتناولها.</div>
             </li>
           </ul>
@@ -797,28 +917,37 @@
     <div class="slide-frame" data-title="توفير التكاليف والبدائل الدوائية الآمنة">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">08 / 22</span>
+          <span class="slide-num-pill">شريحة 8 من 22</span>
           <h2 class="slide-title">مقارنة الأسعار والبدائل الدوائية الآمنة</h2>
         </div>
         <span class="slide-category">توفير اقتصادي بأمان صيدلاني</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">تعرف على البدائل الأوفر دون المساس بصحتك</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/></svg>
+            <span>تعرف على البدائل الأوفر دون المساس بصحتك</span>
+          </div>
           <p class="slide-desc">
             تساعد المريض على معرفة بدائل دوائه بنفس الكفاءة وبأسعار أقل، مع تمييز طبي صارم يمنع استبدال الأدوية طويلة المفعول بالأدوية السريعة.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">💰</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+              </span>
               <div><strong>حساب سعر الجرعة الواحدة:</strong> مقارنة سعر القرص الواحد بين الشركات المختلفة لحساب الوفر الحقيقي بدقة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🚫</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </span>
               <div><strong>الفصل بين الممتد والسريع:</strong> لا يقترح بديلاً عادياً لدواء ممتد المفعول (XR) حتى لا يهبط سكر المريض فجأة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">📅</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
               <div><strong>تنبيه حداثة الأسعار:</strong> يوضح تاريخ آخر تسعيرة ويوجه المريض دائماً لاستشارة الصيدلي قبل الاستبدال.</div>
             </li>
           </ul>
@@ -835,28 +964,37 @@
     <div class="slide-frame" data-title="ضبط المواعيد والتكرارات بسهولة">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">09 / 22</span>
+          <span class="slide-num-pill">شريحة 9 من 22</span>
           <h2 class="slide-title">ضبط المواعيد وجداول الجرعات</h2>
         </div>
         <span class="slide-category">مواعيد دقيقة تناسب نمط حياتك</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">جدولة مرنة تناسب الأدوية اليومية أو الأسبوعية</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>جدولة مرنة تناسب الأدوية اليومية أو الأسبوعية</span>
+          </div>
           <p class="slide-desc">
             كل دواء وله طبيعته الخاصة؛ تتيح الشاشة تحديد مواعيد الجرعات بالساعة، مع إمكانية تكرارها يومياً أو في أيام محددة ومراعاة فروق التوقيت أثناء السفر.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">⏰</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
               <div><strong>مواعيد متعددة في اليوم:</strong> جرعة الصباح مع الإفطار، وجرعة المساء قبل النوم بكل سهولة ووضوح.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🗓️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
               <div><strong>تكرار مخصص:</strong> مثل أدوية السيولة أو الفيتامينات التي تؤخذ كل 3 أيام أو في عطلة نهاية الأسبوع فقط.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">✈️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              </span>
               <div><strong>ضبط المنطقة الزمنية:</strong> لضمان استمرار التنبيهات في وقتها الصحيح إذا سافر المريض خارج بلده.</div>
             </li>
           </ul>
@@ -870,31 +1008,40 @@
     </div>
 
     <!-- ==================== SLIDE 10: TIMELINE ==================== -->
-    <div class="slide-frame" data-title="الخط الزمني اليومي التفاعلي">
+    <div class="slide-frame" data-title="الخط الزمني اليومي لجرعات اليوم">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">10 / 22</span>
+          <span class="slide-num-pill">شريحة 10 من 22</span>
           <h2 class="slide-title">الخط الزمني لجرعات اليوم</h2>
         </div>
         <span class="slide-category">سهولة فائقة لكبار السن</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">شريط زمني مصور يوضح يومك من الصباح للمساء</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>شريط زمني مصور يوضح يومك من الصباح للمساء</span>
+          </div>
           <p class="slide-desc">
             شاشة صُممت خصيصاً لتكون واضحة للغاية؛ ترتب أدوية اليوم على خط زمني بالساعة ليعرف المريض ما تناوله بالفعل وما ينتظره لاحقاً دون أي حيرة.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">☀️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </span>
               <div><strong>ترتيب زمني واضح:</strong> أدوية الصباح في الأعلى، تليها أدوية الظهيرة، ثم جرعات المساء وقبل النوم.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🟢</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
               <div><strong>حالة كل جرعة بالألوان:</strong> الأخضر لما تم تناوله، الأزرق لما حان وقته الآن، والرمادي لما هو قادم لاحقاً.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🍽️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+              </span>
               <div><strong>إرشادات واضحة:</strong> علامات توضح: "مع الطعام"، "على الريق"، أو "مع كوب ماء كامل".</div>
             </li>
           </ul>
@@ -911,28 +1058,37 @@
     <div class="slide-frame" data-title="سجل الالتزام وتوثيق الجرعات">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">11 / 22</span>
+          <span class="slide-num-pill">شريحة 11 من 22</span>
           <h2 class="slide-title">سجل الالتزام وتوثيق الجرعات</h2>
         </div>
         <span class="slide-category">دفتر يومياتك الصحي للطبيب</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">سجل دقيق وموثق يثبت انتظامك في العلاج</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>سجل دقيق وموثق يثبت انتظامك في العلاج</span>
+          </div>
           <p class="slide-desc">
             عند زيارة الطبيب، يسأل دائماً: "هل التزمت بالدواء؟"؛ هذه الشاشة تقدم الإجابة الدقيقة عبر سجل موثق لكل جرعة تم تناولها أو تخطيها.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🕒</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
               <div><strong>وقت الأخذ الفعلي بالثانية:</strong> يوضح متى أخذت الجرعة بالتحديد مقارنة بالموعد الموصوف.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">📝</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </span>
               <div><strong>تسجيل سبب التخطي:</strong> إذا تخطيت جرعة، يسجل السبب (مثلاً: شعور بالغثيان، صيام، نسيان بالخارج) لمشاركته مع طبيبك.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">📊</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </span>
               <div><strong>تقارير شهرية للطبيب:</strong> ملخص أسبوعي وشهري يساعد الطبيب في تعديل الجرعات بناءً على التزام حقيقي مثبت.</div>
             </li>
           </ul>
@@ -949,28 +1105,37 @@
     <div class="slide-frame" data-title="ملفك المخبري والتقارير الطبية">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">12 / 22</span>
+          <span class="slide-num-pill">شريحة 12 من 22</span>
           <h2 class="slide-title">أرشيف التقارير المخبرية والتحاليل</h2>
         </div>
         <span class="slide-category">مكتبتك الطبية الرقمية</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">مكان واحد آمن يحفظ جميع أوراق فحوصاتك الطبية</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+            <span>مكان واحد آمن يحفظ جميع أوراق فحوصاتك الطبية</span>
+          </div>
           <p class="slide-desc">
             بدلاً من ضياع أوراق التحاليل في الأدراج، تتيح المنصة حفظ كافة نتائج المعامل السابقة في ملف سحابي آمن يسهل الرجوع إليه في أي وقت ومن أي جهاز.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">📁</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+              </span>
               <div><strong>أرشفة منظمة:</strong> تصنيف التحاليل باسم المعمل، تاريخ الفحص، ونوع الفحوصات (وظائف كلى، سكر، دهون).</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🔒</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
               <div><strong>ملفات أصلية محمية:</strong> يمكنك استعراض صورة التقرير الأصلي أو الـ PDF في أي لحظة بروابط آمنة ومشفرة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🩺</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+              </span>
               <div><strong>حالة المراجعة:</strong> تمييز التقارير التي تم فحص مؤشراتها وتأكيدها بواسطة المريض أو الطبيب.</div>
             </li>
           </ul>
@@ -987,28 +1152,37 @@
     <div class="slide-frame" data-title="قراءة أوراق التحاليل بضغطة زر">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">13 / 22</span>
+          <span class="slide-num-pill">شريحة 13 من 22</span>
           <h2 class="slide-title">قراءة أوراق التحاليل بضغطة زر واحدة</h2>
         </div>
         <span class="slide-category">الذكاء الاصطناعي في خدمة المريض</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">صور ورقة التحليل بهاتفك ليتولى النظام الباقي</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>صور ورقة التحليل بهاتفك ليتولى النظام الباقي</span>
+          </div>
           <p class="slide-desc">
             تحويل الأوراق المعقدة إلى بيانات رقمية مرتبة؛ فقط ارفع صورة التحليل أو ملف PDF، ليقوم الذكاء الاصطناعي بقراءة المؤشرات والأرقام تلقائياً.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">📄</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
               <div><strong>دعم ملفات PDF والصور:</strong> قراءة تقارير المعامل والمستشفيات بمختلف التنسيقات بسهولة وسرعة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">✨</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+              </span>
               <div><strong>زر تجربة نموذج جاهز:</strong> زر فوري للمحكمين والمستخدمين لتحميل تقرير تجريبي واختبار القراءة الذكية في ثوانٍ.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">⚡</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
               <div><strong>معالجة فائقة السرعة:</strong> استخراج مؤشرات سكر الدم، الكوليسترول، ووظائف الكلى والدهون بدقة متناهية.</div>
             </li>
           </ul>
@@ -1025,28 +1199,37 @@
     <div class="slide-frame" data-title="المراجعة ومساعد الشرح الذكي">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">14 / 22</span>
+          <span class="slide-num-pill">شريحة 14 من 22</span>
           <h2 class="slide-title">مراجعة النتائج ومساعد الشرح الذكي</h2>
         </div>
         <span class="slide-category">فهم بسيط وأمان ضد الهلوسة</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">تحكم كامل للمريض مع مساعد ذكي يفسر التحليل ببساطة</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>تحكم كامل للمريض مع مساعد ذكي يفسر التحليل ببساطة</span>
+          </div>
           <p class="slide-desc">
             يعرض النظام الأرقام المستخرجة مع نسبة الثقة لتمكين المريض من مراجعتها، مع وجود مساعد ذكي يجيب على أسئلته حول ما تعنيه النتائج دون أي تخويف أو هلوسة.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">👁️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
               <div><strong>مراجعة بشرية للقيم:</strong> يرى المريض الأرقام المستخرجة والمدى الطبيعي ويمكنه تعديل أي رقم بيده قبل الحفظ.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🤖</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
               <div><strong>مساعد ذكي مقيد وموثوق:</strong> يشرح معنى النتائج المرتفعة أو المنخفضة بلغة عربية مبسطة تفهمها العائلة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🛡️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               <div><strong>ضمان عدم الهلوسة:</strong> يرفض المساعد تماماً ابتكار أي أدوية أو تشخيصات خطيرة، ويذكرك دائماً بمراجعة طبيبك.</div>
             </li>
           </ul>
@@ -1063,28 +1246,37 @@
     <div class="slide-frame" data-title="جدول المؤشرات والنتائج غير الطبيعية">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">15 / 22</span>
+          <span class="slide-num-pill">شريحة 15 من 22</span>
           <h2 class="slide-title">جدول المؤشرات والنتائج غير الطبيعية</h2>
         </div>
         <span class="slide-category">نظرة شاملة على مؤشرات صحتك</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">تلوين تلقائي يلفت انتباهك للقيم الخارجة عن المعدل الطبيعي</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span>تلوين تلقائي يلفت انتباهك للقيم الخارجة عن المعدل الطبيعي</span>
+          </div>
           <p class="slide-desc">
             سجل يجمع كل المؤشرات الحيوية المعتمدة في جدول واحد أنيق، ويضع علامات ملونة فورية توضح ما هو سليم وما يحتاج لمتابعة من الطبيب.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🔴</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
               <div><strong>تنبيه فوري للقيم المرتفعة:</strong> تلوين فوري بالأحمر إذا كان السكر التراكمي (HbA1c) أو الكوليسترول الضار (LDL) مرتفعاً.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">📏</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              </span>
               <div><strong>عرض النطاق الطبيعي:</strong> يوضح للمريض المدى الطبيعي لكل تحليل ليعرف مدى قربه أو بعده عن المعدل السليم.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🔎</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
               <div><strong>بحث وتصفية مريحة:</strong> ابحث عن فحص معين مثل "وظائف الكلى" أو "الدهون الثلاثية" لتراه في ثوانٍ.</div>
             </li>
           </ul>
@@ -1101,28 +1293,37 @@
     <div class="slide-frame" data-title="متابعة تحسن صحتك عبر الزمن">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">16 / 22</span>
+          <span class="slide-num-pill">شريحة 16 من 22</span>
           <h2 class="slide-title">متابعة تحسن صحتك عبر الزمن</h2>
         </div>
         <span class="slide-category">أثر الالتزام الدوائي على صحتك</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">شاهد انخفاض السكر والكوليسترول مع انتظامك في العلاج</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            <span>شاهد انخفاض السكر والكوليسترول مع انتظامك في العلاج</span>
+          </div>
           <p class="slide-desc">
             الهدف الأسمى للمنصة؛ إثبات أثر الالتزام بالدواء على تحسن صحة المريض عبر رسوم بيانية توضح تطور السكر التراكمي أو الضغط على مدار الشهور.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">📈</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              </span>
               <div><strong>منحنى بياني تفاعلي:</strong> حركة المؤشر صعوداً وهبوطاً يمنح المريض دافعاً معنوياً لرؤية أثر الدواء في الواقع.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">⚖️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+              </span>
               <div><strong>توحيد ذكي للوحدات:</strong> يقوم النظام بمقارنة القراءات بدقة حتى لو اختلفت وحدات المعامل بين فحص وآخر.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">👨‍⚕️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+              </span>
               <div><strong>أفضل وسيلة للتواصل مع طبيبك:</strong> افتح الرسم البياني في عيادة الطبيب ليقرر تعديل الجرعات بناءً على مسار زمني واضح.</div>
             </li>
           </ul>
@@ -1139,28 +1340,37 @@
     <div class="slide-frame" data-title="إشراك الأسرة ومقدم الرعاية">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">17 / 22</span>
+          <span class="slide-num-pill">شريحة 17 من 22</span>
           <h2 class="slide-title">إشراك العائلة ومقدم الرعاية باطمئنان</h2>
         </div>
         <span class="slide-category">الرعاية الصحية الأسرية</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">دعوة أبنائك أو ممرضك لمتابعتك مع حماية كاملة لخصوصيتك</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>دعوة أبنائك أو ممرضك لمتابعتك مع حماية كاملة لخصوصيتك</span>
+          </div>
           <p class="slide-desc">
             لا داعي للقلق على الوالدين أو المرضى كبار السن؛ تمكنك الشاشة من تفويض شخص تثق به للاطمئنان على مواعيد أدوية المريض ونتائج فحوصاته.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">💌</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
               <div><strong>دعوة آمنة بالبريد:</strong> إرسال رابط مشفر يقبله مقدم الرعاية لينضم مباشرة إلى متابعة المريض.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🔒</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
               <div><strong>أنت من يحدد الصلاحيات:</strong> اسمح بالاطلاع على مواعيد الجرعات فقط، أو سجل الأدوية، أو التحاليل حسب رغبتك.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🛑</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </span>
               <div><strong>إلغاء التفويض في أي وقت:</strong> بضغطة زر واحدة يمكنك إيقاف مشاركة البيانات وسحب الصلاحيات فوراً.</div>
             </li>
           </ul>
@@ -1177,28 +1387,37 @@
     <div class="slide-frame" data-title="وضع مقدم الرعاية للاطمئنان والمتابعة">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">18 / 22</span>
+          <span class="slide-num-pill">شريحة 18 من 22</span>
           <h2 class="slide-title">شاشة مقدم الرعاية المخصصة للاطمئنان</h2>
         </div>
         <span class="slide-category">راحة البال لأفراد الأسرة</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">واجهة متابعة هادئة ومحمية تمنع التعديل بالخطأ</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>واجهة متابعة هادئة ومحمية تمنع التعديل بالخطأ</span>
+          </div>
           <p class="slide-desc">
             عندما يدخل الابن أو الممرض بحسابه، تظهر له شاشة منظمة تؤكد وضع "القراءة فقط" حتى يطمئن على صحة المريض دون خوف من العبث ببياناته.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">⚠️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
               <div><strong>شريط كهرماني للتنبيه:</strong> يؤكد بوضوح أن الحساب في "وضع المتابعة للقراءة فقط" احتراما لخصوصية المريض.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🛡️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               <div><strong>حظر أزرار التعديل والحذف:</strong> لا يمكن لمقدم الرعاية حذف دواء أو تغيير جرعة، مما يضمن أمان السجل الطبي.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">📱</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </span>
               <div><strong>إشعارات في حال نسيان الجرعة:</strong> يتلقى مقدم الرعاية تنبيهاً إذا تأخر المريض عن موعد الدواء لأكثر من ساعة للاطمئنان عليه.</div>
             </li>
           </ul>
@@ -1215,28 +1434,37 @@
     <div class="slide-frame" data-title="تنبيهات ذكية تحترم نومك وخصوصيتك">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">19 / 22</span>
+          <span class="slide-num-pill">شريحة 19 من 22</span>
           <h2 class="slide-title">تنبيهات ذكية تحترم نومك وخصوصيتك</h2>
         </div>
         <span class="slide-category">إشعارات ذكية مريحة</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">تذكير لطيف في الوقت المناسب دون إزعاج أو إحراج</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>تذكير لطيف في الوقت المناسب دون إزعاج أو إحراج</span>
+          </div>
           <p class="slide-desc">
             تمنحك المنصة تحكماً دقيقاً في كيفية ووقت تلقي التنبيهات، بما يحافظ على نومك الهادئ وسرية أدويتك أمام الزملاء في العمل.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">🔔</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </span>
               <div><strong>تنبيهات المتصفح والهاتف:</strong> إشعار يظهر في موعد الجرعة أو قبله بـ 15 دقيقة للتجهيز المسبق.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🌙</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              </span>
               <div><strong>ساعات الهدوء (Quiet Hours):</strong> كتم التنبيهات تلقائياً أثناء ساعات نومك المحددة لتستمتع بنوم عميق.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🙈</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </span>
               <div><strong>قناع الخصوصية:</strong> إخفاء اسم الدواء الحساس من شاشة القفل ويكتب فقط: "حان موعد علاجك" لحماية خصوصيتك.</div>
             </li>
           </ul>
@@ -1253,28 +1481,37 @@
     <div class="slide-frame" data-title="خصوصيتك وبياناتك ملكك بالكامل">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">20 / 22</span>
+          <span class="slide-num-pill">شريحة 20 من 22</span>
           <h2 class="slide-title">خصوصيتك وبياناتك ملكك بالكامل</h2>
         </div>
         <span class="slide-category">أعلى معايير الخصوصية الصحية</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">أنت المتحكم الوحيد في بياناتك وسجلاتك الصحية</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>أنت المتحكم الوحيد في بياناتك وسجلاتك الصحية</span>
+          </div>
           <p class="slide-desc">
             وفقاً لأعلى المعايير الصحية العالمية؛ تضمن المنصة أن بياناتك لا تباع ولا تشارك مع أي طرف، وتمنحك حق تصديرها أو حذفها متى شئت.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">📥</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span>
               <div><strong>تصدير السجل بضغطة زر:</strong> تحميل ملف متكامل يحتوي على كافة أدويتك ومواعيدك وتحاليلك للاحتفاظ به أو نقله لأي جهة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🗑️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </span>
               <div><strong>حق المحو الكامل للحساب:</strong> خيار يتيح لك حذف حسابك نهائياً مع مسح كافة الوصفات والصور والملفات السحابية فوراً.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🔐</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               <div><strong>تشفير متقدم:</strong> حماية صارمة لكل السجلات لضمان عدم وصول أي شخص غير مصرح له لمعلوماتك الطبية.</div>
             </li>
           </ul>
@@ -1291,28 +1528,37 @@
     <div class="slide-frame" data-title="إدارة الدليل الدوائي والأسعار">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">21 / 22</span>
+          <span class="slide-num-pill">شريحة 21 من 22</span>
           <h2 class="slide-title">إدارة الدليل الدوائي والأسعار للمسؤول</h2>
         </div>
         <span class="slide-category">إشراف وتحديث مستمر</span>
       </div>
       <div class="slide-body">
         <div class="slide-info">
-          <div class="slide-subtitle">لوحة إدارة موثوقة تضمن حداثة الأدوية والأسعار</div>
+          <div class="slide-subtitle">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>لوحة إدارة موثوقة تضمن حداثة الأدوية والأسعار</span>
+          </div>
           <p class="slide-desc">
             لوحة مخصصة للإدارة الطبية للمنصة تضمن بقاء قاعدة البيانات محدثة بأحدث الأدوية المعتمدة والأسعار الرسمية وقواعد الأمان الدوائي.
           </p>
           <ul class="feature-list">
             <li class="feature-item">
-              <span class="feature-icon-badge">💊</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+              </span>
               <div><strong>تحديث كتالوج الأدوية:</strong> إضافة الأدوية الجديدة المعتمدة في السوق مع تحديد الجرعات والمواد الفعالة.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">💵</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+              </span>
               <div><strong>تحديث أسعار الصيدليات:</strong> رصد الأسعار الرسمية لضمان دقة ميزة مقارنة التكاليف للمرضى.</div>
             </li>
             <li class="feature-item">
-              <span class="feature-icon-badge">🛡️</span>
+              <span class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               <div><strong>إضافة قواعد تداخلات جديدة:</strong> تغذية النظام بأحدث التنبيهات الطبية للتعارضات بين الأدوية لحماية المستخدمين.</div>
             </li>
           </ul>
@@ -1329,31 +1575,42 @@
     <div class="slide-frame" data-title="الخاتمة والأثر الإنساني للمنصة">
       <div class="slide-header">
         <div class="slide-title-group">
-          <span class="slide-num-pill">22 / 22</span>
+          <span class="slide-num-pill">شريحة 22 من 22</span>
           <h2 class="slide-title">الخاتمة: الأثر الصحي والإنساني للمنصة</h2>
         </div>
         <span class="slide-category">رؤية لمستقبل رعاية صحية أفضل</span>
       </div>
       <div class="slide-body single-col">
         <div class="cover-content">
-          <span class="cover-tag">صحتك وصحة عائلتك في أيدٍ أمينة وذكية</span>
-          <h1 class="cover-main-title" style="font-size: 34px;">شكراً لاهتمامكم وحسن استماعكم</h1>
-          <p class="cover-sub" style="font-size: 16.5px; max-width: 800px;">
+          <span class="cover-tag">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>صحتك وصحة عائلتك في أيدٍ أمينة وذكية</span>
+          </span>
+          <h1 class="cover-main-title" style="font-size: 34px;">
+            <span class="highlight">شكراً لاهتمامكم وحسن استماعكم</span>
+          </h1>
+          <p class="cover-sub" style="font-size: 16px; max-width: 800px;">
             تثبت المنصة أن التكنولوجيا والذكاء الاصطناعي حينما يُسخران لخدمة الإنسان بأمان وبساطة، يستطيعان إنقاذ الأرواح، وتخفيف قلق الأسر على أحبائهم كبار السن، وتحويل مسيرة العلاج من عبء شاق إلى تجربة منظمة ومطمئنة للجميع.
           </p>
           <div class="journey-grid" style="grid-template-columns: repeat(3, 1fr); max-width: 820px;">
             <div class="journey-card">
-              <div class="journey-step">📱</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
               <div class="journey-title">سهولة مطلقة للمريض</div>
               <div class="journey-desc">مسح الدواء بالكاميرا وتنبيهات ذكية واضحة لكبار السن.</div>
             </div>
             <div class="journey-card">
-              <div class="journey-step">❤️</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </div>
               <div class="journey-title">راحة بال للعائلة</div>
               <div class="journey-desc">اطمئنان دائم على الوالدين ومتابعة التزامهم عن بعد.</div>
             </div>
             <div class="journey-card">
-              <div class="journey-step">🩺</div>
+              <div class="journey-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+              </div>
               <div class="journey-title">دقة وثقة للطبيب</div>
               <div class="journey-desc">سجلات التزام حقيقية ورسوم بيانية تثبت التحسن المخبري.</div>
             </div>
