@@ -79,7 +79,7 @@ An enterprise-grade, bilingual (English and Arabic with native RTL) clinical adh
 ### 1. Clone & Install Dependencies
 
 ```bash
-git clone https://github.com/your-username/smart-medication-adherence.git
+git clone https://github.com/JanaMoftah/smart-medication-adherence.git
 cd smart-medication-adherence
 
 # Install frontend dependencies
