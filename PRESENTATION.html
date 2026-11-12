@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>العرض التقديمي الشامل — منصة المتابعة الذكية للالتزام الدوائي والتحاليل الطبية</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --warning: #b45309;
+      --warning-light: #fef3c7;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-light: #1f2937;
+      --surface-card: #182234;
+      --border: #374151;
+      --border-accent: rgba(15, 118, 110, 0.4);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+      direction: rtl;
+    }
+
+    /* Top Control Bar */
+    .top-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 1000;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #38bdf8;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slide-select {
+      background: var(--surface-light);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      max-width: 280px;
+    }
+
+    .btn {
+      background: var(--surface-light);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Presentation Screen Container */
+    .presentation-container {
+      position: absolute;
+      top: 52px;
+      bottom: 40px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 40px;
+    }
+
+    /* Slide Frame - 16:9 Aspect Ratio */
+    .slide-frame {
+      width: 100%;
+      max-width: 1440px;
+      aspect-ratio: 16 / 9;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide-frame.active {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Slide Header */
+    .slide-header {
+      padding: 18px 32px;
+      background: rgba(31, 41, 55, 0.4);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .slide-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slide-num-pill {
+      background: var(--primary);
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .slide-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .slide-category {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 30px;
+      padding: 24px 36px;
+      overflow: hidden;
+      align-items: center;
+    }
+
+    .slide-body.single-col {
+      grid-template-columns: 1fr;
+      align-content: center;
+      text-align: center;
+    }
+
+    /* Left Info Column */
+    .slide-info {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .slide-route-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+      font-family: monospace;
+      font-size: 13px;
+      color: #2dd4bf;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .slide-desc {
+      font-size: 16px;
+      color: #cbd5e1;
+      line-height: 1.75;
+      text-align: justify;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: #e2e8f0;
+      background: rgba(31, 41, 55, 0.5);
+      border: 1px solid rgba(55, 65, 81, 0.6);
+      padding: 10px 14px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .feature-bullet {
+      background: var(--primary);
+      color: white;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .clinical-alert {
+      background: rgba(185, 28, 28, 0.15);
+      border: 1px solid rgba(185, 28, 28, 0.4);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Right Screenshot Column */
+    .slide-media {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .screenshot-card {
+      width: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+
+    .screenshot-card img {
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+      object-fit: contain;
+      display: block;
+      background: #0b1120;
+    }
+
+    /* Cover Slide Specific */
+    .cover-content {
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .cover-tag {
+      background: rgba(15, 118, 110, 0.25);
+      color: #2dd4bf;
+      border: 1px solid #0f766e;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .cover-main-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ffffff 40%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-sub {
+      font-size: 18px;
+      color: #94a3b8;
+      max-width: 720px;
+      line-height: 1.7;
+    }
+
+    .cover-badges-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    .cover-badge-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .badge-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .badge-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .badge-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Architecture Grid */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .arch-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: right;
+    }
+
+    .arch-card h4 {
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arch-card p {
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    /* Verification Grid */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .metric-card {
+      background: rgba(15, 118, 110, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 32px;
+      font-weight: 900;
+      color: #2dd4bf;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .metric-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-top: 4px;
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: rgba(17, 24, 39, 0.95);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 1000;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      height: 4px;
+      background: #374151;
+      border-radius: 4px;
+      margin: 0 24px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #38bdf8);
+      width: 4%;
+      transition: width 0.25s ease;
+    }
+
+    .nav-hints {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kbd {
+      background: #374151;
+      color: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: monospace;
+      border: 1px solid #4b5563;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .top-toolbar, .bottom-nav {
+        display: none !important;
+      }
+      .presentation-container {
+        position: static !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .slide-frame {
+        display: flex !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        margin-bottom: 20px !important;
+        aspect-ratio: 16 / 9 !important;
+        height: 100vh !important;
+        max-width: 100% !important;
+      }
+      .slide-header {
+        background: #f8fafc !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+      }
+      .slide-title {
+        color: #0f172a !important;
+      }
+      .slide-desc, .feature-item {
+        color: #334155 !important;
+        background: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <div class="top-toolbar">
+    <div class="toolbar-brand">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      <span>منصة المتابعة الذكية للالتزام الدوائي &bull; العرض التقديمي الشامل</span>
+    </div>
+
+    <div class="toolbar-actions">
+      <select id="slideSelect" class="slide-select" onchange="goToSlide(parseInt(this.value))">
+        <!-- Populated via JS -->
+      </select>
+      <button class="btn" onclick="prevSlide()">السابق &larr;</button>
+      <button class="btn btn-primary" onclick="nextSlide()">التالي &rarr;</button>
+      <button class="btn" onclick="toggleFullscreen()" title="ملء الشاشة (F)">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+      </button>
+      <button class="btn" onclick="window.print()" title="طباعة العرض كـ PDF">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <span>تصدير PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Master Slides Container -->
+  <div class="presentation-container">
+
+    <!-- ==================== SLIDE 01: COVER ==================== -->
+    <div class="slide-frame active" data-title="الغلاف الرئيسي للمشروع">
+      <div class="slide-header">
+        <span class="slide-category">عرض المشروع السريري والتقني</span>
+        <span class="slide-num-pill">01 / 25</span>
+      </div>
+      <div class="slide-body single-col">
+        <div class="cover-content">
+          <span class="cover-tag">Smart Medication Adherence & Laboratory Health Platform</span>
+          <h1 class="cover-main-title">منصة المتابعة الذكية للالتزام الدوائي<br>وتحليل التقارير المخبرية</h1>
+          <p class="cover-sub">
+            حل صحي رقمي ذكي ثنائي المحرك يربط مواعيد الجرعات اليومية بمؤشرات التحاليل الطبية المخبرية، مع خوارزميات أمان صيدلانية تمنع تداخل المواد الفعالة وتقارن الأسعار بدقة، ونظام ذكاء اصطناعي محصن ضد الهلوسة.
+          </p>
+          <div class="cover-badges-grid">
+            <div class="cover-badge-card">
+              <div class="badge-icon">⚡</div>
+              <div class="badge-title">Next.js 14 App Router</div>
+              <div class="badge-sub">React 18 &bull; Tailwind &bull; TS</div>
+            </div>
+            <div class="cover-badge-card">
+              <div class="badge-icon">☁️</div>
+              <div class="badge-title">Firebase Cloud Suite</div>
+              <div class="badge-sub">Firestore &bull; Auth &bull; Storage</div>
+            </div>
+            <div class="cover-badge-card">
+              <div class="badge-icon">🧠</div>
+              <div class="badge-title">AI Microservice</div>
+              <div class="badge-sub">FastAPI &bull; Pypdfium2 &bull; OCR</div>
+            </div>
+            <div class="cover-badge-card">
+              <div class="badge-icon">🛡️</div>
+              <div class="badge-title">Clinical Safety</div>
+              <div class="badge-sub">Duplicate Drugs &bull; Zero Hallucination</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 02: THE CLINICAL PROBLEM ==================== -->
+    <div class="slide-frame" data-title="المشكلة السريرية والقيمة المضافة">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">02 / 25</span>
+          <h2 class="slide-title">المشكلة السريرية والقيمة المضافة للمنصة</h2>
+        </div>
+        <span class="slide-category">Clinical Foundation</span>
+      </div>
+      <div class="slide-body single-col">
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h4>⚠️ التحدي العالمي لعدم الالتزام</h4>
+            <p>تشير دراسات منظمة الصحة العالمية إلى أن نحو 50% من مرضى الأمراض المزمنة لا يلتزمون بتناول أدويتهم بالجرعات والمواعيد الصحيحة، مما يسبب مضاعفات مميتة وزيادة ضخمة في تكاليف الرعاية الصحية.</p>
+          </div>
+          <div class="arch-card">
+            <h4>❌ قصور التطبيقات التقليدية</h4>
+            <p>معظم التطبيقات المتاحة حالياً مجرد "منبهات مواعيد بسيطة" تفتقر للذكاء الصيدلاني؛ فلا تميز المواد الفعالة المشتركة، ولا تفرق بين الأقراص ممتدة المفعول والسريعة، ولا ترتبط بالتحاليل المخبرية للمريض.</p>
+          </div>
+          <div class="arch-card">
+            <h4>✅ الحل الذكي المتكامل لمنصتنا</h4>
+            <p>منصة متكاملة تراقب الالتزام، وتكشف تضارب الأدوية وتكرار المواد الفعالة، وتقارن الأسعار الصيدلانية الآمنة، وتستخرج نتائج التحاليل بالذكاء الاصطناعي لتتبع التحسن الطبي الفعلي للمريض عبر الزمن.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 03: ARCHITECTURE ==================== -->
+    <div class="slide-frame" data-title="الهيكلية التقنية ومعمارية النظام">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">03 / 25</span>
+          <h2 class="slide-title">الهيكلية التقنية للنظام (System Architecture)</h2>
+        </div>
+        <span class="slide-category">Architecture</span>
+      </div>
+      <div class="slide-body single-col">
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h4>💻 طبقة الواجهة (Frontend)</h4>
+            <p><strong>Next.js 14.2.15 App Router</strong> مع React 18 و Tailwind CSS و Recharts. واجهة طبية عالية الكثافة تدعم التخطيط العربي (RTL) وثلاثة أنماط إضاءة (نهاري، ليلي، وضع الراحة الدافئ) دون أي تأخير.</p>
+          </div>
+          <div class="arch-card">
+            <h4>☁️ طبقة السحابة وقواعد البيانات</h4>
+            <p><strong>Google Cloud Firestore & Firebase Auth</strong>؛ عزل صارم لبيانات المرضى عبر قواعد حماية مشفرة، وتخزين وثائق التحاليل في Cloud Storage بروابط مؤمنة، ونظام تفويض مشفر لمقدمي الرعاية.</p>
+          </div>
+          <div class="arch-card">
+            <h4>🔬 خدمة الذكاء الاصطناعي (AI Microservice)</h4>
+            <p>خدمة مستقلة مبنية بـ <strong>Python FastAPI</strong> تقوم بتحويل ملفات PDF والصور عبر Pypdfium2 و OCR، واستخراج المؤشرات والوحدات والمدى المرجعي مع نموذج Gemini 2.5 Flash المحصن ضد الهلوسة.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 04: LANDING PAGE ==================== -->
+    <div class="slide-frame" data-title="الصفحة الترحيبية والقيمة السريرية">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">04 / 25</span>
+          <h2 class="slide-title">الصفحة الترحيبية والتعريفية (Landing Page)</h2>
+        </div>
+        <span class="slide-category">Public Portal</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /</span>
+          <p class="slide-desc">واجهة استقبال المستخدمين الجديدة المصممة بمعايير طبية رصينة بعيداً عن كليشيهات الذكاء الاصطناعي، توضح القيمة السريرية للمنصة وضمانات الخصوصية وإخلاء المسؤولية الطبي.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>تبديل فوري بين العربية (RTL) والإنجليزية (LTR) بضغطة زر واحدة.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>التحكم في أنماط الإضاءة الثلاثة: النهاري، الليلي، ووضع الراحة المائل للدفء.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>إمكانية الدخول السريع في وضع الاستكشاف التجريبي للمقيمين بنقرة واحدة.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/01_landing.png" alt="Landing Page">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 05: LOGIN ==================== -->
+    <div class="slide-frame" data-title="بوابة المصادقة والأدوار">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">05 / 25</span>
+          <h2 class="slide-title">بوابة تسجيل الدخول والأدوار (Auth Portal)</h2>
+        </div>
+        <span class="slide-category">Authentication</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /login</span>
+          <p class="slide-desc">نظام مصادقة متعدد القنوات يدعم تسجيل الدخول عبر البريد وكلمة المرور وحسابات Google، مع ميزة فريدة تمكن المحكمين من تجربة دور المريض أو دور مقدم الرعاية فوراً.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>زر استكشاف مريض تجريبي: دخول فوري ببيانات مريض السكري "إليانور فانس".</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>زر استكشاف مقدم رعاية تجريبي: دخول فوري بحساب الممرضة / الابنة "سارة فانس".</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>استعادة كلمات المرور الذاتية وتأكيد البريد الإلكتروني المشفر.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/02_login.png" alt="Login Page">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 06: DASHBOARD ==================== -->
+    <div class="slide-frame" data-title="لوحة التحكم السريرية المركزية">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">06 / 25</span>
+          <h2 class="slide-title">لوحة التحكم السريرية المركزية (Adherence Hub)</h2>
+        </div>
+        <span class="slide-category">Clinical Core</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /dashboard</span>
+          <p class="slide-desc">مركز متابعة المريض اليومي الذي يحسب نسبة الالتزام التراكمي في الوقت الفعلي ويعرض مواعيد اليوم وحالة كل جرعة مع إمكانية التسجيل السريع بضغطة واحدة.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>حلقة الالتزام الذكية (Adherence Ring) محسوبة بنسبة مئوية دقيقة (83%).</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>بطاقات الحالة السريعة: الجرعات المتناولة، الجرعات المتبقية، والجرعات الفائتة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>زر "تناول الجرعة" الذي يوقت تسجيل الأخذ فورياً بالثانية.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/03_dashboard.png" alt="Dashboard">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 07: MEDICATIONS ==================== -->
+    <div class="slide-frame" data-title="سجل الأدوية والوصفات الطبية">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">07 / 25</span>
+          <h2 class="slide-title">سجل الأدوية والوصفات الطبية (Prescriptions)</h2>
+        </div>
+        <span class="slide-category">Medication Registry</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /medications</span>
+          <p class="slide-desc">قاعدة بيانات الوصفات الطبية الخاصة بالمريض. توفر ترميزاً بصرياً فريداً لكل دواء وتفاصيل التركيز والشكل الصيدلاني مع أدوات بحث وتصفية متقدمة.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>ترميز لوني فريد لكل دواء لتسهيل التعرف البصري وتقليل خلط الأدوية.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>تصنيف الأشكال: أقراص، كبسولات، حقن، مستحضرات ممتدة وسريعة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>إدارة الحالات: نشط (Active)، موقوف مؤقتاً (Paused)، أو منتهي (Archived).</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/04_medications.png" alt="Medications">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 08: ADD MEDICATION ==================== -->
+    <div class="slide-frame" data-title="إضافة وصفة طبية والمسح الذكي">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">08 / 25</span>
+          <h2 class="slide-title">إضافة دواء والمسح الذكي للباركود (Medication Intake)</h2>
+        </div>
+        <span class="slide-category">Intake & Vision</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /medications/new</span>
+          <p class="slide-desc">نموذج الإدخال الذكي الذي يتيح البحث في الكتالوج، أو مسح الباركود بالكاميرا، أو تصوير علبة الدواء لقراءتها عبر الذكاء الاصطناعي وملء البيانات آلياً.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>قارئ الباركود العالمي (ZXing) يتعرف على كود EAN/GTIN الدولي فورياً.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>استخراج تلقائي للاسم والمادة الفعالة والتركيز لتقليل أخطاء الإدخال البشري.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>عينات سريعة جاهزة بنقرة واحدة لتمكين المحكمين من تجربة الإدخال في ثوانٍ.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/05_medication_new.png" alt="Add Medication">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 09: SAFETY ALERT ==================== -->
+    <div class="slide-frame" data-title="الأمان السريري: منع تكرار المادة الفعالة">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">09 / 25</span>
+          <h2 class="slide-title">الأمان السريري: كشف تكرار المادة الفعالة</h2>
+        </div>
+        <span class="slide-category">Clinical Safety Engine</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">POST /api/medications (Safety Gate)</span>
+          <p class="slide-desc">ابتكار سريري بارز؛ عند محاولة إضافة دواء تجاري بديل يحتوي على نفس المادة الفعالة لدواء نشط، يُطلق النظام تحذيراً أحمر فاقعاً لمنع التسمم بالجرعة الزائدة.</p>
+          <div class="clinical-alert">
+            <span>🚨 <strong>تحذير سريري نشط:</strong> دواء Cidophage و Glucophage كلاهما يحتويان على مادة METFORMIN!</span>
+          </div>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>كشف تلقائي على مستوى المادة الفعالة الحيوية بغض النظر عن الاسم التجاري.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>توضيح مخاطر الازدواج الدوائي وإلزام المريض باستشارة الطبيب قبل الإضافة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>فحص التداخلات الدوائية المعتمدة (مثل تداخل Warfarin و Aspirin).</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/06_medication_safety_alert.png" alt="Safety Alert">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 10: COST COMPARISON ==================== -->
+    <div class="slide-frame" data-title="مقارنة الأسعار والبدائل الدوائية الآمنة">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">10 / 25</span>
+          <h2 class="slide-title">مقارنة الأسعار الصيدلانية والبدائل الآمنة</h2>
+        </div>
+        <span class="slide-category">Health Economics</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /medications/cost-comparison</span>
+          <p class="slide-desc">مقارنة اقتصادية صيدلانية ذكية تحسب سعر الجرعة الواحدة وتوفر بدائل أرخص، مع التزام صارم بعدم خلط المستحضرات ممتدة وسريعة المفعول.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>الفصل بين الأشكال الممتدة (Extended XR) والسريعة (Immediate) لحماية المريض.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>حساب سعر القرص والجرعة الواحدة لحساب الوفر المالي الحقيقي للعلبة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>مؤشر تقادم الأسعار: تحذير إذا كانت تسعيرة الدواء أقدم من 120 يوماً.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/07_cost_comparison.png" alt="Cost Comparison">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 11: SCHEDULES ==================== -->
+    <div class="slide-frame" data-title="إدارة الجداول ومواعيد الجرعات">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">11 / 25</span>
+          <h2 class="slide-title">إدارة الجداول الزمنية ومواعيد الجرعات</h2>
+        </div>
+        <span class="slide-category">Scheduling</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /schedules</span>
+          <p class="slide-desc">تحديد مواعيد الجرعات والتكرارات بدقة سريرية تراعي الفروق الزمنية والمواعيد المعقدة للأدوية المزمنة ومضادات التجلط.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>أنماط تكرار مرنة: يومي (Daily)، أيام محددة، أو على فترات (Interval كل 3 أيام).</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>دعم عدة مواعيد في اليوم مع تحديد جرعة كل موعد بدقة (قرص، كبسولة، 5 مل).</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>معايرة المناطق الزمنية (Timezone) لضمان عدم اضطراب التنبيهات أثناء السفر.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/08_schedules.png" alt="Schedules">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 12: TIMELINE ==================== -->
+    <div class="slide-frame" data-title="الخط الزمني اليومي التفاعلي">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">12 / 25</span>
+          <h2 class="slide-title">الخط الزمني اليومي التفاعلي (Daily Timeline)</h2>
+        </div>
+        <span class="slide-category">UX & Accessibility</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /timeline</span>
+          <p class="slide-desc">مخطط زمني بصري جذاب يعرض جرعات اليوم مرتبة بالساعة من الصباح حتى الليل، مما يوفر تجربة استخدام مريحة وسهلة لكبار السن وضعاف البصر.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>مؤشرات حالة بصرية: جرعات سابقة متناولة، الجرعة الحالية، وجرعات المساء.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>أزرار تفاعلية فورية لتأكيد تناول الدواء أو تسجيل تأخيره دون مغادرة الشاشة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>عرض إرشادات الأخذ السريرية (مع الطعام، قبل النوم، بعد الإفطار).</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/09_timeline.png" alt="Timeline">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 13: DOSE HISTORY ==================== -->
+    <div class="slide-frame" data-title="سجل التدقيق الطبي للجرعات">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">13 / 25</span>
+          <h2 class="slide-title">سجل التدقيق الطبي التاريخي (Audit Trail)</h2>
+        </div>
+        <span class="slide-category">Adherence Auditing</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /dose-history</span>
+          <p class="slide-desc">سجل تدقيق طبي غير قابل للتلاعب يوثق كافة الجرعات المتناولة والمتخطاة والفائتة مع أوقات التسجيل الدقيقة لتقديمه للأطباء والمراجعين السريريين.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>توثيق وقت الأخذ الفعلي مقارنة بالموعد المقرر لرصد مدى دقة المريض.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>تسجيل أسباب تخطي الجرعات (أعراض جانبية، صيام، نسيان الدواء بالخارج).</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>تصفح سحابي ذكي بالصفحات (Cursor Pagination) لتسريع تحميل آلاف السجلات.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/10_dose_history.png" alt="Dose History">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 14: LAB REPORTS ==================== -->
+    <div class="slide-frame" data-title="مركز التقارير المخبرية والتحاليل">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">14 / 25</span>
+          <h2 class="slide-title">مركز التقارير المخبرية (Lab Reports Registry)</h2>
+        </div>
+        <span class="slide-category">Diagnostic Hub</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /lab-reports</span>
+          <p class="slide-desc">المكتبة السحابية الموحدة لتقارير المريض المخبرية. تتيح استعراض حالة المراجعة السريرية لكل فحص، وعدد المؤشرات المستخرجة، وتاريخ سحب العينات.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>تتبع حالات الفحص: بانتظار المراجعة (Pending) أو معتمد سريرياً (Verified).</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>حماية خصوصية الملفات عبر مسار خادم وسيط مشفر للتحقق من هوية المريض.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>إحصائيات فورية لعدد الفحوصات والتحاليل المرتبطة بالأمراض المزمنة.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/11_lab_reports.png" alt="Lab Reports">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 15: LAB UPLOAD ==================== -->
+    <div class="slide-frame" data-title="رفع واستيراد وثائق التحاليل الطبية">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">15 / 25</span>
+          <h2 class="slide-title">رفع واستيراد وثائق التحاليل (Document Ingestion)</h2>
+        </div>
+        <span class="slide-category">Document AI</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /lab-reports/upload</span>
+          <p class="slide-desc">بوابة رفع التقارير الطبية المسحوبة سكانر أو المصورة بالهاتف بصيغ PDF أو صور عالية الدقة، مع معالجة سريعة واستخراج للمؤشرات في ثوانٍ.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>سحب وإفلات لملفات PDF وصور PNG و JPG حتى 10 ميجابايت مع فحص أمني للملف.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>زر "تحميل نموذج تقرير طبي": اختبار فوري لمحرك الاستخراج للمحكمين بنقرة واحدة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>تحويل صفحات PDF المصورة بالماسح الضوئي إلى صور ومعالجتها عبر Pypdfium2.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/12_lab_upload.png" alt="Lab Upload">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 16: VERIFICATION & AI ==================== -->
+    <div class="slide-frame" data-title="المراجعة السريرية والمساعد الذكي المقيّد">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">16 / 25</span>
+          <h2 class="slide-title">المراجعة السريرية والمساعد الذكي المقيّد</h2>
+        </div>
+        <span class="slide-category">Human-in-the-Loop AI</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /lab-reports/[id]</span>
+          <p class="slide-desc">مراجعة بشرية للقيم المستخرجة مع نسب الثقة، ومساعد ذكي مدعوم بالذكاء الاصطناعي يشرح دلالات التحليل للمريض مقيداً فقط بالقيم المؤكدة دون أي هلوسة.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>عرض نسبة ثقة الاستخراج (Confidence Score) لكل مؤشر مستخرج.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>إمكانية تعديل أي قيمة أو وحدة قبل الاعتماد النهائي (Human-in-the-Loop).</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>مساعد محصن ضد الهلوسة يرفض تقديم أي نصائح دوائية أو افتراض أرقام غائبة.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/13_lab_report_detail.png" alt="Lab Detail">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 17: LAB RESULTS ==================== -->
+    <div class="slide-frame" data-title="سجل المؤشرات الحيوية المعتمدة">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">17 / 25</span>
+          <h2 class="slide-title">سجل المؤشرات الحيوية المعتمدة (Biomarkers)</h2>
+        </div>
+        <span class="slide-category">Clinical Data Hub</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /lab-results</span>
+          <p class="slide-desc">الجدول الشامل لكافة المؤشرات الحيوية المعتمدة (سكر الدم، الكوليسترول، وظائف الكلى) مع تلوين فوري وتصنيف للنتائج الخارجة عن المعدل الطبيعي.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>تمييز فوري للقيم الشاذة باللون الأحمر (مثل السكر التراكمي 7.6% والكوليسترول 142).</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>توحيد الوحدات القياسية والتعامل مع المتباينات (&lt; 150 أو &gt; 40).</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>إمكانية تصفية المؤشرات بالاسم أو تاريخ السحب أو حالة النطاق المرجعي.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/14_lab_results.png" alt="Lab Results">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 18: LAB TRENDS ==================== -->
+    <div class="slide-frame" data-title="منحنيات ومسار المؤشرات الحيوية">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">18 / 25</span>
+          <h2 class="slide-title">منحنيات ومسار التحاليل عبر الزمن (Trends)</h2>
+        </div>
+        <span class="slide-category">Clinical Analytics</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /lab-results/trends</span>
+          <p class="slide-desc">رسوم بيانية تفاعلية متقدمة تعرض التطور الزمني للمؤشرات الحيوية لمراقبة استجابة المريض للعلاج الدوائي، مع حماية ذكية من خلط الوحدات المتعارضة.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>منحنى زمني تفاعلي (Recharts) يعرض تطور السكر التراكمي والكوليسترول عبر الأشهر.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>معايرة آلية ذكية للوحدات: تحويل mmol/L إلى mg/dL عند وجود معادلة طبية مؤكدة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>إيقاف الرسم البياني تلقائياً عند تعارض الوحدات غير المتطابقة لمنع التفسير الخاطئ.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/15_lab_trends.png" alt="Lab Trends">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 19: CAREGIVERS ==================== -->
+    <div class="slide-frame" data-title="إدارة صلاحيات ودعوات مقدمي الرعاية">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">19 / 25</span>
+          <h2 class="slide-title">إدارة صلاحيات ودعوات مقدمي الرعاية (Consent)</h2>
+        </div>
+        <span class="slide-category">Caregiver Delegation</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /caregivers</span>
+          <p class="slide-desc">نظام تفويض صحي متقدم يتيح للمريض دعوة أفراد عائلته أو ممرضه لمتابعة حالته بصلاحيات محددة بدقة ومشفرة بالكامل مع إمكانية سحب التفويض فورياً.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>صلاحيات دقيقة: الاطلاع على الجداول، سجل الجرعات، أو نتائج التحاليل.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>روابط دعوة مشفرة بـ SHA-256 تنتهي صلاحيتها وتضمن الأمان التام.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>إلغاء التفويض بضغطة زر وحجب الوصول فوراً من قواعد البيانات السحابية.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/16_caregivers.png" alt="Caregivers">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 20: CAREGIVER VIEW ==================== -->
+    <div class="slide-frame" data-title="لوحة تحكم مقدم الرعاية المقيدة">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">20 / 25</span>
+          <h2 class="slide-title">لوحة تحكم مقدم الرعاية المقيدة (Scoped View)</h2>
+        </div>
+        <span class="slide-category">Caregiver Dashboard</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /dashboard (Caregiver Mode)</span>
+          <p class="slide-desc">الواجهة التي يراها مقدم الرعاية عند دخوله؛ شريط تحذيري كهرماني يؤكد وضع القراءة فقط، مع تعطيل كافة أزرار التعديل والحذف لحماية بيانات المريض.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>شريط تنبيهي بارز يؤكد وضع القراءة فقط واسم المريض التابع.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>تعطيل أزرار إضافة الأدوية أو تعديل الجرعات أو رفع تحاليل جديدة.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>متابعة حية للجرعات المتناولة ونسبة الالتزام والنتائج المخبرية المصرح بها.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/18_caregiver_dashboard.png" alt="Caregiver View">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 21: ADMIN CMS ==================== -->
+    <div class="slide-frame" data-title="لوحة إدارة الدليل الدوائي للمسؤول">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">21 / 25</span>
+          <h2 class="slide-title">لوحة إدارة الدليل الدوائي والأسعار (Admin CMS)</h2>
+        </div>
+        <span class="slide-category">Administration</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /admin</span>
+          <p class="slide-desc">لوحة تحكم مدير النظام الطبي المحمية بصلاحيات إدارية صارمة (RBAC) لإدارة كتالوج الأدوية المعتمدة وتحديث تسعيرات الصيدليات وقواعد التداخلات.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>حماية صارمة على مستوى الخادم تمنع أي مستخدم عادي (HTTP 403 Forbidden).</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>إضافة أدوية جديدة للكتالوج، تحديث لقطات الأسعار، وإدخال قواعد التداخلات.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>زر زرع الدليل الأساسي ببيانات واقعية لتشغيل بيئة الاختبار فورياً.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/19_admin.png" alt="Admin CMS">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 22: NOTIFICATIONS ==================== -->
+    <div class="slide-frame" data-title="إعدادات الإشعارات وساعات الهدوء">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">22 / 25</span>
+          <h2 class="slide-title">إعدادات الإشعارات وساعات الهدوء والخصوصية</h2>
+        </div>
+        <span class="slide-category">Preferences & Push</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /settings/notifications</span>
+          <p class="slide-desc">إدارة شاملة لقنوات التنبيه وسلوك الإشعارات، تتضمن ساعات الهدوء الليلي، وتصعيد الجرعات الفائتة لمقدمي الرعاية، وقناع إخفاء أسماء الأدوية الحساسة.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>إشعارات الويب المباشرة (Web Push) مع ضبط مهلة التذكير المسبق.</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>ساعات الهدوء (Quiet Hours) لكتم التنبيهات أثناء النوم دون فقدان التوثيق.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>قناع الخصوصية (Privacy Mask) لإخفاء اسم الدواء من شاشة القفل لحماية سرية المريض.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/20_settings_notifications.png" alt="Notifications">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 23: PRIVACY & ERASURE ==================== -->
+    <div class="slide-frame" data-title="مركز الخصوصية وتصدير البيانات ومحو الحساب">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">23 / 25</span>
+          <h2 class="slide-title">مركز الخصوصية وتصدير البيانات ومحو الحساب</h2>
+        </div>
+        <span class="slide-category">GDPR & HIPAA Compliance</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-info">
+          <span class="slide-route-badge">GET /settings/privacy</span>
+          <p class="slide-desc">امتثال كامل لأعلى معايير الخصوصية الصحية العالمية (GDPR و HIPAA)؛ يمنح المريض الحق الكامل في نقل بياناته أو محوها نهائياً بضغطة زر واحدة.</p>
+          <ul class="feature-list">
+            <li class="feature-item"><span class="feature-bullet">1</span>تصدير السجل الطبي بالكامل كملف JSON منظم وقابل للنقل (Data Portability).</li>
+            <li class="feature-item"><span class="feature-bullet">2</span>الحذف التسلسلي النهائي (Cascading Erasure) لكافة الوصفات والجرعات والتحاليل.</li>
+            <li class="feature-item"><span class="feature-bullet">3</span>حذف كافة ملفات PDF والصور من Cloud Storage دون ترك أي بيانات يتيمة.</li>
+          </ul>
+        </div>
+        <div class="slide-media">
+          <div class="screenshot-card">
+            <img src="public/manual-assets/screenshots/21_settings_privacy.png" alt="Privacy">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 24: METRICS ==================== -->
+    <div class="slide-frame" data-title="نتائج الاختبارات والتحقق الآلي">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">24 / 25</span>
+          <h2 class="slide-title">نتائج الاختبارات والتحقق الآلي للمشروع</h2>
+        </div>
+        <span class="slide-category">Quality Assurance</span>
+      </div>
+      <div class="slide-body single-col">
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-val">100%</div>
+            <div class="metric-title">سلامة الأنواع والجودة</div>
+            <div class="metric-sub">0 أخطاء في TypeScript و ESLint</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">63 / 63</div>
+            <div class="metric-title">اختبارات المنطق والأمان</div>
+            <div class="metric-sub">22 Node Tests + 41 Jest & Rules Tests</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">1.000</div>
+            <div class="metric-title">دقة استخراج الذكاء الاصطناعي</div>
+            <div class="metric-sub">F1 Score = 1.000 وحصانة تامة ضد الهلوسة</div>
+          </div>
+        </div>
+        <div style="margin-top: 24px; text-align: right; background: rgba(31, 41, 55, 0.4); padding: 18px 24px; border-radius: 12px; border: 1px solid var(--border);">
+          <p style="font-size: 14.5px; color: #cbd5e1; line-height: 1.8;">
+            ✅ <strong>بناء إنتاجي مكتمل:</strong> اجتاز المشروع أمر <code>npm run build</code> بنجاح وتوليد 33 مساراً برمجياً ثابتاً وديناميكياً.<br>
+            ✅ <strong>اختبارات متصفح شاملة (Playwright):</strong> اجتياز سيناريو المحاكاة الكامل من الدخول والتنبيهات حتى اعتماد التحاليل بنجاح وبصفر أخطاء في الكونسول.<br>
+            ✅ <strong>حماية وتكامل مستمر (CI):</strong> تهيئة كاملة لملف GitHub Actions في <code>.github/workflows/ci.yml</code> للتحقق التلقائي عند كل تحديث.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 25: CONCLUSION ==================== -->
+    <div class="slide-frame" data-title="الخاتمة ومصادر المشروع">
+      <div class="slide-header">
+        <div class="slide-title-group">
+          <span class="slide-num-pill">25 / 25</span>
+          <h2 class="slide-title">خاتمة العرض ومصادر المشروع</h2>
+        </div>
+        <span class="slide-category">Summary & Links</span>
+      </div>
+      <div class="slide-body single-col">
+        <div class="cover-content">
+          <h2 style="font-family: 'Cairo'; font-size: 32px; color: #38bdf8;">شكراً لحسن استماعكم ومتابعتكم</h2>
+          <p class="cover-sub" style="font-size: 16px;">
+            تُعد منصة المتابعة الذكية للالتزام الدوائي والتحاليل الطبية نموذجاً عملياً متكاملاً لكيفية تسخير تقنيات الويب الحديثة والذكاء الاصطناعي المسؤول لخدمة المرضى والأطباء ورفع جودة الرعاية الصحية.
+          </p>
+          <div style="display: flex; gap: 14px; justify-content: center; margin-top: 10px;">
+            <div class="arch-card" style="min-width: 260px; text-align: center;">
+              <h4>📄 الدليل التوثيقي الكامل</h4>
+              <p><code>PROJECT_DOCUMENTATION_AR.pdf</code><br>وثيقة رسمية مفصلة جاهزة للطباعة</p>
+            </div>
+            <div class="arch-card" style="min-width: 260px; text-align: center;">
+              <h4>💻 تشغيل المنصة محلياً</h4>
+              <p><code>http://localhost:3000</code><br>دخول فوري بوضع الاستكشاف التجريبي</p>
+            </div>
+            <div class="arch-card" style="min-width: 260px; text-align: center;">
+              <h4>🧪 تشغيل حزمة الاختبارات</h4>
+              <p><code>.\scripts\run-all-tests.ps1</code><br>تشغيل موحد لجميع الاختبارات</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div class="bottom-nav">
+    <div id="slideCounter">شريحة 1 من 25</div>
+    <div class="progress-bar-container">
+      <div id="progressBar" class="progress-bar-fill"></div>
+    </div>
+    <div class="nav-hints">
+      <span>التنقل:</span>
+      <span class="kbd">&larr;</span>
+      <span class="kbd">&rarr;</span>
+      <span class="kbd">المسافة</span>
+      <span class="kbd">F ملء الشاشة</span>
+    </div>
+  </div>
+
+  <!-- Interactive Slide Controller Script -->
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide-frame'));
+    const slideSelect = document.getElementById('slideSelect');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    let currentSlide = 0;
+
+    // Populate Slide Select Dropdown
+    slides.forEach((slide, index) => {
+      const opt = document.createElement('option');
+      opt.value = index;
+      opt.textContent = `${index + 1}. ${slide.getAttribute('data-title') || 'شريحة ' + (index + 1)}`;
+      slideSelect.appendChild(opt);
+    });
+
+    function showSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+
+      slideSelect.value = currentSlide;
+      slideCounter.textContent = `شريحة ${currentSlide + 1} من ${slides.length}`;
+      
+      const pct = ((currentSlide + 1) / slides.length) * 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        showSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        showSlide(currentSlide - 1);
+      }
+    }
+
+    function goToSlide(index) {
+      showSlide(index);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+      
+      // Note: In RTL, ArrowRight often means "Next" and ArrowLeft means "Previous", or vice versa.
+      // We support ArrowLeft (prev in standard RTL, or next), ArrowRight, Space, PageUp, PageDown.
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showSlide(slides.length - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    // Touch Swipe Navigation for mobile & tablets
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, false);
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, false);
+
+    function handleSwipe() {
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          // Swipe Right in RTL: Previous or Next
+          prevSlide();
+        } else {
+          // Swipe Left
+          nextSlide();
+        }
+      }
+    }
+
+    // Initialize first slide
+    showSlide(0);
+  </script>
+</body>
+</html>
