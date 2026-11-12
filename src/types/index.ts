@@ -32,7 +32,7 @@ export type MedicationForm =
 
 export type MedicationStatus = 'ACTIVE' | 'ARCHIVED' | 'DISCONTINUED' | 'PAUSED';
 
-export type MedicationEntrySource = 'MANUAL' | 'BARCODE' | 'OCR' | 'CATALOG';
+export type MedicationEntrySource = 'MANUAL' | 'BARCODE' | 'OCR' | 'CATALOG' | 'IMAGE_AI';
 
 export interface Medication {
   id: string;

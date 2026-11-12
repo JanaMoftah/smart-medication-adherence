@@ -21,7 +21,8 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { LineChart as LineChartIcon, Upload, ExternalLink } from "lucide-react";
+import { LineChart as LineChartIcon, Upload, ExternalLink, Sparkles } from "lucide-react";
+import { getClientAuthHeaders } from "@/lib/firebase/auth-headers";
 import { LabResult } from "@/types";
 import { getConfirmedLabResults } from "@/features/laboratory/actions";
 import { analyzeBiomarkerTrend } from "@/lib/laboratory/analytics";
@@ -85,6 +86,16 @@ function LabTrendsContent() {
   const [results, setResults] = useState<LabResult[]>([]);
   const [selectedBiomarker, setSelectedBiomarker] = useState<string>(queryBiomarker || "Hemoglobin A1c");
   const [loading, setLoading] = useState(true);
+  const [aiInsight, setAiInsight] = useState<{
+    direction: string;
+    deltaAbsolute: number;
+    deltaPercent: number;
+    summaryText: string;
+    suggestedDoctorQuestions: string[];
+    disclaimer: string;
+    engine: string;
+  } | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const targetUid = activePatientId || profile?.uid || "";
@@ -133,6 +144,36 @@ function LabTrendsContent() {
       setSelectedBiomarker(queryBiomarker);
     }
   }, [queryBiomarker, results]);
+
+  useEffect(() => {
+    if (!targetUid || !selectedBiomarker) {
+      setAiInsight(null);
+      return;
+    }
+    let active = true;
+    const fetchAiTrend = async () => {
+      setAiLoading(true);
+      try {
+        const headers = await getClientAuthHeaders();
+        const res = await fetch(
+          `/api/ai/lab-trends?patientId=${encodeURIComponent(targetUid)}&testName=${encodeURIComponent(selectedBiomarker)}&lang=${language}`,
+          { headers }
+        );
+        if (res.ok && active) {
+          const data = await res.json();
+          setAiInsight(data.insight || null);
+        }
+      } catch {
+        if (active) setAiInsight(null);
+      } finally {
+        if (active) setAiLoading(false);
+      }
+    };
+    fetchAiTrend();
+    return () => {
+      active = false;
+    };
+  }, [targetUid, selectedBiomarker, language, results.length]);
 
   const availableBiomarkers = Array.from(new Set(results.map((r) => r.testName)));
   const trendAnalysis = analyzeBiomarkerTrend(results, selectedBiomarker);
@@ -461,6 +502,64 @@ function LabTrendsContent() {
               )}
             </CardContent>
           </Card>
+
+          {/* AI Longitudinal Trend Insights Card */}
+          {aiLoading ? (
+            <SkeletonCard />
+          ) : aiInsight ? (
+            <Card className="border border-accent-primary/30 bg-accent-primary/5">
+              <CardHeader className="border-b border-accent-primary/10 p-4 sm:p-5 flex flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-accent-primary flex-shrink-0" aria-hidden="true" />
+                  <CardTitle as="h2" className="text-base font-bold text-label-primary">
+                    {isRTL ? "تحليل الاتجاه الطولي الذكي (Gemini 3.5 Flash)" : "AI Longitudinal Trend Insights (Gemini 3.5 Flash)"}
+                  </CardTitle>
+                </div>
+                <Badge
+                  variant={
+                    aiInsight.direction === "STABLE"
+                      ? "success"
+                      : aiInsight.direction === "INCREASING"
+                      ? "warning"
+                      : "default"
+                  }
+                >
+                  {aiInsight.direction}
+                  {aiInsight.deltaPercent !== 0 && (
+                    <span className="ml-1 rtl:mr-1">
+                      ({aiInsight.deltaPercent > 0 ? "+" : ""}
+                      {aiInsight.deltaPercent}%)
+                    </span>
+                  )}
+                </Badge>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-5 space-y-4">
+                <p className="text-sm text-label-primary leading-relaxed">
+                  {aiInsight.summaryText}
+                </p>
+
+                {aiInsight.suggestedDoctorQuestions && aiInsight.suggestedDoctorQuestions.length > 0 && (
+                  <div className="rounded-lg bg-surface-card p-3 sm:p-4 border border-hairline space-y-2">
+                    <p className="text-xs font-bold text-label-secondary uppercase tracking-wider">
+                      {isRTL ? "أسئلة مقترحة لمناقشتها مع طبيبك:" : "Suggested Questions for Your Physician:"}
+                    </p>
+                    <ul className="list-disc list-inside space-y-1 text-xs text-label-secondary">
+                      {aiInsight.suggestedDoctorQuestions.map((q, idx) => (
+                        <li key={idx}>{q}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-hairline/50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-label-tertiary">
+                  <span>{aiInsight.disclaimer}</span>
+                  <Badge variant="outline" className="text-[10px]">
+                    Non-Causal FR-15 Safeguard
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
 
           {/* Historical Readings Table / Mobile Cards */}
           <Card className="p-0 overflow-hidden">

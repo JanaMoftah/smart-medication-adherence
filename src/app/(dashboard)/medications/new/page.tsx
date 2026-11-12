@@ -312,6 +312,24 @@ function MedicationFormInner() {
         return;
       }
 
+      // 1. Attempt Gemini 3.5 Flash multimodal vision directly with image file
+      let serverData: Record<string, unknown> | null = null;
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const headers = await getClientAuthHeaders();
+        const res = await fetch("/api/recognize/medication", {
+          method: "POST",
+          headers,
+          body: formData,
+        });
+        if (res.ok) {
+          serverData = await res.json();
+        }
+      } catch (geminiErr) {
+        console.warn("[scanner] Direct vision upload fallback:", geminiErr);
+      }
+
       const Tesseract = await import("tesseract.js");
       const ocrOut = await Tesseract.recognize(file, "eng");
       const recognizedText = ocrOut?.data?.text || "";
@@ -322,17 +340,20 @@ function MedicationFormInner() {
         headers,
         body: JSON.stringify({ ocrText: recognizedText }),
       });
-      const data = await res.json();
+      const data = (serverData?.name || serverData?.matched) ? (serverData as any) : await res.json();
       if (data.name) setName(data.name);
       if (data.activeIngredient) setActiveIngredient(data.activeIngredient);
       if (data.catalogId) setCatalogId(data.catalogId);
       if (data.releaseType) setReleaseType(data.releaseType);
       if (data.strength) setStrength(data.strength);
       if (data.form) setForm(data.form as MedicationForm);
-      setSourceOfEntry("OCR");
+      setSourceOfEntry(data.sourceOfEntry === "IMAGE_AI" ? "IMAGE_AI" : "OCR");
       setScanFeedback({
         confidence: typeof data.confidence === "number" ? data.confidence : 0.4,
-        ambiguities: Array.isArray(data.ambiguities) ? data.ambiguities : [],
+        ambiguities: [
+        ...(Array.isArray(data.ambiguities) ? data.ambiguities : []),
+        ...(typeof data.lookAlikeSoundAlikeWarning === "string" ? [data.lookAlikeSoundAlikeWarning] : []),
+      ],
         source: isRTL ? `صورة العبوة (${file.name})` : `Package Photo OCR (${file.name})`,
       });
     } catch (err) {

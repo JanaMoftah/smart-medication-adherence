@@ -22,7 +22,8 @@ export const MedicationSourceEnum = z.enum([
   'MANUAL',
   'BARCODE',
   'OCR',
-  'CATALOG'
+  'CATALOG',
+  'IMAGE_AI'
 ]);
 
 export const CreateMedicationSchema = z.object({

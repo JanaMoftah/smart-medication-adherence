@@ -28,9 +28,11 @@ import {
   AlertCircle,
   Search,
   Download,
+  Sparkles,
 } from "lucide-react";
 import { DoseLog } from "@/types";
 import { getDoseLogsPage } from "@/features/dose-logs/actions";
+import { getClientAuthHeaders } from "@/lib/firebase/auth-headers";
 import { useCaregiverContext } from "@/lib/caregivers/caregiver-context";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { translateMedicationName } from "@/lib/i18n/translations";
@@ -46,6 +48,27 @@ export default function DoseHistoryPage() {
   const [lastDoc, setLastDoc] = useState<unknown | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [adherenceAnalysis, setAdherenceAnalysis] = useState<{
+    overallAdherenceRate: number;
+    totalLogsAnalyzed: number;
+    averageConfirmationLatencyMinutes: number;
+    timeOfDayBreakdown: {
+      morning: { taken: number; total: number; rate: number };
+      afternoon: { taken: number; total: number; rate: number };
+      evening: { taken: number; total: number; rate: number };
+      night: { taken: number; total: number; rate: number };
+    };
+    weekendVsWeekday: {
+      weekdayRate: number;
+      weekendRate: number;
+      difference: number;
+      isWeekendDropoffSignificant: boolean;
+    };
+    behavioralSummary: string;
+    coachingTips: string[];
+    disclaimer: string;
+  } | null>(null);
+  const [analysisLoading, setAnalysisLoading] = useState(false);
 
   const targetUid = activePatientId || profile?.uid || "";
 
@@ -71,6 +94,36 @@ export default function DoseHistoryPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!targetUid || (!hasScope("VIEW_DOSE_LOGS") && isCaregiverView)) {
+      setAdherenceAnalysis(null);
+      return;
+    }
+    let active = true;
+    const fetchInsights = async () => {
+      setAnalysisLoading(true);
+      try {
+        const headers = await getClientAuthHeaders();
+        const res = await fetch(
+          `/api/ai/adherence-insights?patientId=${encodeURIComponent(targetUid)}&lang=${language}`,
+          { headers }
+        );
+        if (res.ok && active) {
+          const data = await res.json();
+          setAdherenceAnalysis(data.analysis || null);
+        }
+      } catch {
+        if (active) setAdherenceAnalysis(null);
+      } finally {
+        if (active) setAnalysisLoading(false);
+      }
+    };
+    fetchInsights();
+    return () => {
+      active = false;
+    };
+  }, [targetUid, isCaregiverView, hasScope, language, doseLogs.length]);
 
   const handleLoadMore = async () => {
     if (!targetUid || !hasMore || loadingMore) return;
@@ -199,6 +252,71 @@ export default function DoseHistoryPage() {
               tone="warning"
             />
           </div>
+        )}
+
+        {/* AI Adherence Behavioral Coaching Card */}
+        {adherenceAnalysis && (
+          <Card className="border border-accent-primary/30 bg-accent-primary/5 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-accent-primary/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-accent-primary flex-shrink-0" aria-hidden="true" />
+                <h2 className="text-sm font-bold text-label-primary">
+                  {isRTL ? "تحليل سلوك الالتزام والمساعد الذكي (Gemini 3.5 Flash)" : "AI Adherence Pattern Coaching (Gemini 3.5 Flash)"}
+                </h2>
+              </div>
+              <Badge variant={adherenceAnalysis.overallAdherenceRate >= 80 ? "success" : "warning"}>
+                {isRTL ? "معدل الالتزام:" : "Adherence:"} {adherenceAnalysis.overallAdherenceRate}%
+              </Badge>
+            </div>
+
+            <p className="text-sm text-label-primary leading-relaxed">
+              {adherenceAnalysis.behavioralSummary}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div className="bg-surface-card p-2 rounded border border-hairline">
+                <div className="text-[11px] text-label-secondary">{isRTL ? "الصباح" : "Morning"}</div>
+                <div className="text-sm font-bold text-label-primary">{adherenceAnalysis.timeOfDayBreakdown.morning.rate}%</div>
+              </div>
+              <div className="bg-surface-card p-2 rounded border border-hairline">
+                <div className="text-[11px] text-label-secondary">{isRTL ? "الظهيرة" : "Afternoon"}</div>
+                <div className="text-sm font-bold text-label-primary">{adherenceAnalysis.timeOfDayBreakdown.afternoon.rate}%</div>
+              </div>
+              <div className="bg-surface-card p-2 rounded border border-hairline">
+                <div className="text-[11px] text-label-secondary">{isRTL ? "المساء" : "Evening"}</div>
+                <div className="text-sm font-bold text-label-primary">{adherenceAnalysis.timeOfDayBreakdown.evening.rate}%</div>
+              </div>
+              <div className="bg-surface-card p-2 rounded border border-hairline">
+                <div className="text-[11px] text-label-secondary">{isRTL ? "الليل" : "Night"}</div>
+                <div className="text-sm font-bold text-label-primary">{adherenceAnalysis.timeOfDayBreakdown.night.rate}%</div>
+              </div>
+            </div>
+
+            {adherenceAnalysis.weekendVsWeekday.isWeekendDropoffSignificant && (
+              <div className="rounded bg-clinical-warning/10 p-2.5 text-xs text-clinical-warning border border-clinical-warning/20">
+                {isRTL
+                  ? `تنبيه نمط: ينخفض الالتزام في عطلة نهاية الأسبوع بمقدار ${adherenceAnalysis.weekendVsWeekday.difference}%.`
+                  : `Pattern Notice: Weekend adherence drops by ${adherenceAnalysis.weekendVsWeekday.difference}% compared to weekdays.`}
+              </div>
+            )}
+
+            {adherenceAnalysis.coachingTips && adherenceAnalysis.coachingTips.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                <span className="text-xs font-semibold text-label-secondary">
+                  {isRTL ? "إرشادات لتحسين الانتظام:" : "Coaching Tips for Regularity:"}
+                </span>
+                <ul className="list-disc list-inside space-y-1 text-xs text-label-secondary">
+                  {adherenceAnalysis.coachingTips.map((tip, idx) => (
+                    <li key={idx}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="pt-2 border-t border-hairline/50 text-[11px] text-label-tertiary">
+              {adherenceAnalysis.disclaimer}
+            </div>
+          </Card>
         )}
 
         {/* Search & Filter Bar */}
