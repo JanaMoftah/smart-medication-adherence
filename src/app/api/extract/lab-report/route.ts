@@ -4,6 +4,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { extractLabReportWithGemini } from "@/lib/ai/lab-extractor";
+import { isGeminiConfigured } from "@/lib/ai/gemini-client";
 import { parseLabTextFallback } from "@/lib/ai/fallback-extractor";
 import {
   enforceRateLimit,
@@ -72,6 +74,32 @@ export async function POST(req: NextRequest) {
 
     if (rawText.length > 200_000) {
       return NextResponse.json({ error: "Report text payload too large." }, { status: 413 });
+    }
+
+    // 1. Try Google Gemini 3.5 Flash multimodal extraction (PDF / Image / Text)
+    if (isGeminiConfigured() && ((uploadedFile && fileBuffer) || rawText)) {
+      try {
+        const geminiResult = await extractLabReportWithGemini({
+          reportId,
+          buffer: fileBuffer || undefined,
+          mimeType: uploadedFile?.type,
+          rawText: rawText || undefined,
+        });
+        if (geminiResult && geminiResult.candidates.length > 0) {
+          return NextResponse.json({
+            reportId,
+            candidates: geminiResult.candidates,
+            detectedFacility: geminiResult.facility,
+            collectionDate: geminiResult.collectionDate,
+            overallConfidence: geminiResult.overallConfidence,
+            extractedText: rawText,
+            engine: "GEMINI_3_5_FLASH",
+            disclaimer: geminiResult.disclaimer,
+          });
+        }
+      } catch (err) {
+        console.warn("[api/extract/lab-report] Gemini extraction attempt fell back:", err);
+      }
     }
 
     const aiServiceUrl = process.env.AI_SERVICE_URL;

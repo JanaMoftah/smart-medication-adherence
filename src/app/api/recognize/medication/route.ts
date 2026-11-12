@@ -4,6 +4,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { recognizeMedicationPackage } from "@/lib/ai/medication-vision";
+import { isGeminiConfigured } from "@/lib/ai/gemini-client";
 import {
   extractPackageDraftFromOcr,
   lookupByBarcode,
@@ -72,6 +74,22 @@ export async function POST(req: NextRequest) {
           candidates: [{ item: match, confidence: 0.99, matchedTerms: ["Barcode", barcode] }],
           ambiguities: [],
         });
+      }
+    }
+
+    // 1. Try Google Gemini 3.5 Flash multimodal vision
+    if (isGeminiConfigured() && (fileBuffer || ocrText)) {
+      try {
+        const visionResult = await recognizeMedicationPackage({
+          buffer: fileBuffer || undefined,
+          mimeType: uploadedFile?.type,
+          ocrText: ocrText || undefined,
+        });
+        if (visionResult && (visionResult.matched || visionResult.name || visionResult.extractedText)) {
+          return NextResponse.json(visionResult);
+        }
+      } catch (err) {
+        console.warn("[api/recognize/medication] Gemini vision extraction error:", err);
       }
     }
 
