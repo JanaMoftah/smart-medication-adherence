@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme/theme-context";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import { ToastProvider } from "@/components/ui/toast";
 import { PwaRegister } from "@/components/pwa-register";
+import { FloatingPresentationButton } from "@/components/presentation/floating-presentation-button";
 
 const plusJakarta = localFont({
   src: [
@@ -102,6 +103,7 @@ export default function RootLayout({
                 <ToastProvider>
                   <PwaRegister />
                   {children}
+                  <FloatingPresentationButton />
                 </ToastProvider>
               </CaregiverProvider>
             </AuthProvider>
