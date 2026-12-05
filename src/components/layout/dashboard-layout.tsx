@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { PublicUtilityHeader } from "./onboarding-shell";
 import { useAuth } from "@/lib/firebase/auth-context";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -129,6 +130,7 @@ export function DashboardLayout({
           {children}
         </main>
       </div>
+      <ChatWidget />
     </div>
   );
 }
