@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/firebase/auth-context";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { LightingControl } from "@/components/ui/lighting-control";
 import { LanguageToggle } from "@/components/ui/language-toggle";
+import { FloatingPresentationButton } from "@/components/presentation/floating-presentation-button";
 
 export default function LandingPage() {
   const { user, profile, signInAsDemo } = useAuth();
@@ -231,6 +232,7 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+      <FloatingPresentationButton />
     </div>
   );
 }
